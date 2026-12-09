@@ -1,0 +1,14 @@
+{
+  "semilla": 42,
+  "fraccion_holdout": 0.2,
+  "filas_crudas": 4060,
+  "copias_exactas_eliminadas": 60,
+  "alumnos_unicos": 4000,
+  "n_dev": 3200,
+  "n_holdout": 800,
+  "prevalencia_dev": 0.2481,
+  "prevalencia_holdout": 0.2487,
+  "sha256_dataset_original": "6485b51f39232c1cccf2eac7aae4a10209a11f27d926f681f21d14cb030bbaa6",
+  "sha256_holdout_ids": "82e8c134011205eb9dd2f7c7dd72912898b4bcb867a41fe60b3f8f4f94ae0b8a",
+  "sha256_dev": "6a2806f879761c31a8fc53a13c168a57fce1d8f3b3ca93a3b221cee7bdce1bbf"
+}

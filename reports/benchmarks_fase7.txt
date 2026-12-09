@@ -1,0 +1,28 @@
+Folds: 25 (RepeatedStratifiedKFold 5x5, semilla 42); alumnos por fold de prueba ≈ 640; prevalencia dev = 0.248
+
+Media ± desviación entre los 25 folds:
+                                      PR_AUC            AUC          Brier        prec@10         rec@10        lift@10        prec@20         rec@20        lift@20        prec@30         rec@30        lift@30
+modelo                                                                                                                                                                                                           
+B1 tasa base                   0.248 ± 0.001  0.500 ± 0.000  0.187 ± 0.000  0.259 ± 0.055  0.104 ± 0.022  1.043 ± 0.222  0.251 ± 0.031  0.202 ± 0.025  1.011 ± 0.126  0.253 ± 0.026  0.306 ± 0.032  1.020 ± 0.105
+B2 regla: gpa más bajo         0.391 ± 0.025  0.653 ± 0.017      nan ± nan  0.461 ± 0.049  0.186 ± 0.020  1.859 ± 0.195  0.384 ± 0.029  0.309 ± 0.024  1.547 ± 0.118  0.374 ± 0.020  0.452 ± 0.025  1.507 ± 0.082
+B3 regla: más reprobadas       0.305 ± 0.020  0.586 ± 0.022      nan ± nan  0.376 ± 0.056  0.151 ± 0.022  1.514 ± 0.225  0.338 ± 0.028  0.272 ± 0.023  1.360 ± 0.113  0.330 ± 0.021  0.398 ± 0.026  1.328 ± 0.085
+B4 regresión 3 vars (con gpa)  0.457 ± 0.035  0.696 ± 0.022  0.168 ± 0.004  0.559 ± 0.059  0.225 ± 0.024  2.254 ± 0.237  0.467 ± 0.040  0.377 ± 0.032  1.883 ± 0.161  0.411 ± 0.026  0.497 ± 0.032  1.657 ± 0.106
+B5 regresión 2 vars (sin gpa)  0.360 ± 0.030  0.627 ± 0.025  0.179 ± 0.003  0.429 ± 0.052  0.173 ± 0.021  1.730 ± 0.208  0.372 ± 0.038  0.300 ± 0.031  1.499 ± 0.154  0.356 ± 0.029  0.430 ± 0.035  1.435 ± 0.116
+
+Top-k 5 % (más estricto):
+                               prec@5  rec@5  lift@5
+modelo                                              
+B1 tasa base                    0.245  0.049   0.987
+B2 regla: gpa más bajo          0.530  0.107   2.136
+B3 regla: más reprobadas        0.374  0.075   1.506
+B4 regresión 3 vars (con gpa)   0.660  0.133   2.660
+B5 regresión 2 vars (sin gpa)   0.481  0.097   1.940
+
+Diferencia PAREADA por fold de PR-AUC (benchmark exigente B4 − regla B2), media ± sd:
+  B4 regresión 3 vars (con gpa) − B2 regla: gpa más bajo: +0.0658 ± 0.0239 (mejora en 100 % de los folds)
+  B4 regresión 3 vars (con gpa) − B1 tasa base: +0.2085 ± 0.0351 (mejora en 100 % de los folds)
+  B5 regresión 2 vars (sin gpa) − B1 tasa base: +0.1121 ± 0.0297 (mejora en 100 % de los folds)
+  B2 regla: gpa más bajo − B1 tasa base: +0.1427 ± 0.0251 (mejora en 100 % de los folds)
+  B3 regla: más reprobadas − B1 tasa base: +0.0571 ± 0.0200 (mejora en 100 % de los folds)
+
+Nota: la desviación entre folds incluye varianza compartida; la comparación formal con IC95 (bootstrap pareado) va en la Fase 10.

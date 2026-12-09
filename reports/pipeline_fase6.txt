@@ -1,0 +1,493 @@
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+======== A) Estadísticos solo con train (80/20 estratificado dentro de dev) ========
+                media_train  sd_train  media_test  sd_test
+gpa                     0.0       1.0      0.0032   0.9781
+attendance              0.0       1.0      0.0079   0.9387
+failed_courses          0.0       1.0     -0.0015   1.0008
+study_hours             0.0       1.0     -0.0379   1.0161
+family_income          -0.0       1.0      0.0996   0.9920
+activities             -0.0       1.0      0.0534   1.0411
+library_use             0.0       1.0     -0.1228   0.9616
+OK: train media 0 / sd 1; test cercano pero NO exacto.
+Prueba decisiva: el scaler/imputador coinciden con TRAIN y difieren de TODO dev:
+  mediana gpa          pipeline=5.0191 train=5.0191 dev_completo=5.0135
+  mediana attendance   pipeline=0.8473 train=0.8473 dev_completo=0.8476
+  mediana study_hours  pipeline=12.2451 train=12.2451 dev_completo=12.1513
+  media family_income scaler=894349.4 train_imputado=894349.4 dev_completo=902097.6
+Nombres de features recuperables: ['gpa', 'attendance', 'failed_courses', 'study_hours', 'family_income', 'activities', 'library_use', 'missingindicator_gpa', 'missingindicator_attendance', 'missingindicator_study_hours', 'scholarship']
+sha256 de preproc.py adjunto al pipeline: 71343775ea1607b0 …
+
+======== B) Coeficientes (variables estandarizadas): ¿signos coherentes? ========
+                                coef signo_esperado
+gpa                          -0.6845           -1.0
+family_income                -0.4460           -1.0
+study_hours                  -0.3173           -1.0
+scholarship                  -0.2669           -1.0
+attendance                   -0.2030               
+missingindicator_attendance  -0.1250               
+library_use                  -0.1188               
+activities                   -0.0805               
+missingindicator_gpa          0.1764               
+missingindicator_study_hours  0.1865               
+failed_courses                0.3731            1.0
+OK: gpa, failed_courses, family_income, study_hours y scholarship con el signo del EDA.
+
+======== C) joblib + proceso nuevo + filas crudas absurdas ========
+--- lineal  (sha256 adjunto coincide con el preproc.py actual: True)
+  fila normal                                                p=0.033595642521
+  gpa            6 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  attendance     5 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  failed_courses 4 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  study_hours    7 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  scholarship    5 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  family_income  6 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  activities     3 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  library_use    5 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  formato chileno (coma decimal, punto de miles, $): 8 casos == su valor numérico
+  columnas sobrantes, otro orden y sin id: = fila normal
+  family_income=       900 p=0.128002
+  family_income=   100,000 p=0.115846
+  family_income= 2,300,000 p=0.010407
+  family_income= 5,000,000 p=0.000476
+  family_income= 5,000,001 p=0.050667
+  todo NaN                                                   p=0.263869549996
+  falta gpa -> falla explícita: KeyError
+  DataFrame vacío -> falla explícita: ValueError
+  columnas duplicadas -> falla explícita: ValueError
+  no es DataFrame (dict) -> falla explícita: TypeError
+  aviso al anular: Valores fuera de rango anulados (se imputarán): gpa=1, family_income=1
+  reglas congeladas: p con gpa=6,5 = 0.046258095055 antes y 0.046258095055 tras editar RANGOS en vivo -> IGUAL
+--- arboles  (sha256 adjunto coincide con el preproc.py actual: True)
+  fila normal                                                p=0.004256883252
+  gpa            6 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  attendance     5 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  failed_courses 4 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  study_hours    7 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  scholarship    5 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  family_income  6 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  activities     3 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  library_use    5 valores absurdos == NaN  (máx |Δ| = 0.00e+00)
+  formato chileno (coma decimal, punto de miles, $): 8 casos == su valor numérico
+  columnas sobrantes, otro orden y sin id: = fila normal
+  family_income=       900 p=0.008966
+  family_income=   100,000 p=0.008966
+  family_income= 2,300,000 p=0.002656
+  family_income= 5,000,000 p=0.002656
+  family_income= 5,000,001 p=0.004451
+  todo NaN                                                   p=0.173763777764
+  falta gpa -> falla explícita: KeyError
+  DataFrame vacío -> falla explícita: ValueError
+  columnas duplicadas -> falla explícita: ValueError
+  no es DataFrame (dict) -> falla explícita: TypeError
+  aviso al anular: Valores fuera de rango anulados (se imputarán): gpa=1, family_income=1
+  reglas congeladas: p con gpa=6,5 = 0.015529149170 antes y 0.015529149170 tras editar RANGOS en vivo -> IGUAL
+
+Predicción fila normal ANTES de guardar: {'lineal': 0.0335956425, 'arboles': 0.0042568833}
+OK: la predicción de la fila normal no cambia tras guardar y recargar en un proceso nuevo.
+
+======== D) Etiqueta barajada con el pipeline real (AUC CV 5, 20 permutaciones) ========
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=12
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=5
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=12
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=5
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=12
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=5
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=10
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=7
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=12
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=5
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=11
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=6
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=10
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=7
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=10
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=7
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=12
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=5
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=11
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=6
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=10
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=7
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=11
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=6
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=12
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=5
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=12
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=5
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=11
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=6
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=11
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=6
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=12
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=5
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=16
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=1
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=10
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=7
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=13
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=4
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=14
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=3
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=11
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=6
+  return func(X, **(kw_args if kw_args else {}))
+lineal: media 0.505, mín 0.469, máx 0.545 (esperado ≈ 0,50)
+arboles: media 0.498, mín 0.472, máx 0.525 (esperado ≈ 0,50)
+
+======== E) Contexto del AUC del split interno (modelo lineal, 100 particiones 80/20) ========
+media 0.720, sd 0.019, p5 0.686, mín 0.663, máx 0.774
+El split con semilla 42 usado en A) dio AUC 0.663: es la peor de las 100 particiones; NO es referencia de rendimiento. Referencia: media de las 100 particiones (0.720) y CV 5x5 (≈0,719).

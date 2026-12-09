@@ -1,0 +1,22 @@
+Clase positiva: '1'
+Filas 3200 | columnas 10 | tasa positiva 0.248
+
+[OK] Filas duplicadas (sin id): 0
+[OK] Ids repetidos: 0 (un mismo sujeto en train y test = fuga)
+[INFO] Desbalance: positivos 24.8% -> usar PR-AUC / top-k, no accuracy
+
+Top 8 poder univariado (AUC, simetrizado):
+gpa               0.662
+family_income     0.594
+failed_courses    0.586
+study_hours       0.573
+attendance        0.546
+scholarship       0.536
+activities        0.525
+library_use       0.522
+
+AUC CV aleatoria (referencia, HistGB): 0.688
+[OK] Control de sanidad del auditor (etiqueta barajada): AUC 0.500, tolerancia +0.050. No prueba TU pipeline: repetir esta prueba con él.
+[INFO] Sin columna de tiempo (--time): NO se puede descartar fuga temporal. Declararlo como limitación.
+
+Resumen: 0 alertas ALTA, 0 alertas MEDIA.

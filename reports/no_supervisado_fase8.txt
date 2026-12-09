@@ -1,0 +1,29 @@
+=== Elección de k (variables continuas estandarizadas, SIN etiqueta) ===
+     inercia  silhouette  ARI_entre_semillas
+k                                           
+2 13,783.508       0.135               0.227
+3 12,258.221       0.131               0.352
+4 11,124.527       0.132               0.350
+5 10,191.297       0.136               0.367
+6  9,418.110       0.140               0.494
+7  8,965.451       0.139               0.415
+8  8,564.698       0.138               0.319
+
+k elegido = 6 (máximo silhouette = 0.140; ARI entre semillas = 0.494)
+-> Silhouette < 0,25 en TODOS los k: NO hay grupos naturales. Los segmentos son una partición arbitraria del espacio, no estructura real.
+
+=== Perfil de segmentos (unidades originales; medias) ===
+     n   gpa  attendance  study_hours  family_income  library_use  tasa_dropout
+0  541 3.785       0.888       13.997  1,074,395.451        1.503         0.327
+1  587 5.343       0.900       16.959    631,167.063        1.080         0.181
+2  487 5.020       0.709       13.564    784,768.725        1.318         0.298
+3  491 4.876       0.859        5.028    653,483.452        1.628         0.383
+4  536 5.546       0.858        9.609  1,330,847.233        0.985         0.175
+5  558 5.569       0.850       13.411    929,377.369        2.473         0.151
+Rango de tasa de dropout entre segmentos: 0.151 – 0.383 (general 0.248)
+
+=== ¿Los segmentos coinciden con el riesgo? AUC del segmento como predictor (CV 5x5, todo ajustado en train) ===
+AUC = 0.617 ± 0.019  (regresión logística: 0,721; azar: 0,500)
+
+=== PCA 2D para visualizar ===
+Varianza explicada PC1+PC2: [0.217, 0.204] =  0.421

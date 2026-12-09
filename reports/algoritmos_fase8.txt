@@ -1,0 +1,62 @@
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+  return func(X, **(kw_args if kw_args else {}))
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+  eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
+Folds: 25 (mismos que los benchmarks). Hiperparámetros SIN afinar (Fase 9).
+
+=== CON_GPA (media ± sd, 25 folds)  | benchmarks: B4 regresión 3 vars = 0,457 ± 0,035; B2 regla gpa = 0,391; tasa base = 0,248
+                     PR_AUC            AUC          Brier   PR_AUC_train        prec@10         rec@10        lift@10        lift@20        lift@30 brecha_train_val
+modelo                                                                                                                                                              
+LR            0.469 ± 0.031  0.721 ± 0.022  0.164 ± 0.005  0.476 ± 0.008  0.560 ± 0.056  0.226 ± 0.023  2.257 ± 0.226  1.971 ± 0.136  1.778 ± 0.088            0.007
+RandomForest  0.449 ± 0.033  0.696 ± 0.022  0.169 ± 0.004  0.789 ± 0.005  0.549 ± 0.058  0.221 ± 0.023  2.212 ± 0.234  1.876 ± 0.121  1.694 ± 0.080            0.340
+XGBoost       0.431 ± 0.029  0.689 ± 0.024  0.172 ± 0.005  0.708 ± 0.006  0.519 ± 0.048  0.209 ± 0.019  2.093 ± 0.192  1.782 ± 0.120  1.636 ± 0.078            0.276
+LightGBM      0.425 ± 0.028  0.680 ± 0.024  0.174 ± 0.005  0.766 ± 0.006  0.514 ± 0.046  0.207 ± 0.018  2.073 ± 0.183  1.740 ± 0.110  1.592 ± 0.104            0.341
+HistGB        0.408 ± 0.025  0.662 ± 0.022  0.183 ± 0.006  0.987 ± 0.002  0.491 ± 0.049  0.198 ± 0.020  1.980 ± 0.199  1.701 ± 0.143  1.521 ± 0.073            0.579
+Arbol_prof3   0.348 ± 0.017  0.644 ± 0.018  0.178 ± 0.003  0.395 ± 0.016  0.425 ± 0.061  0.171 ± 0.025  1.713 ± 0.247  1.557 ± 0.130  1.463 ± 0.088            0.046
+
+=== SIN_GPA (media ± sd, 25 folds)  | benchmarks: B5 regresión 2 vars = 0,360 ± 0,030; tasa base = 0,248
+                     PR_AUC            AUC          Brier   PR_AUC_train        prec@10         rec@10        lift@10        lift@20        lift@30 brecha_train_val
+modelo                                                                                                                                                              
+LR            0.380 ± 0.028  0.660 ± 0.025  0.176 ± 0.004  0.384 ± 0.007  0.411 ± 0.062  0.166 ± 0.025  1.657 ± 0.252  1.582 ± 0.148  1.511 ± 0.119            0.005
+RandomForest  0.361 ± 0.024  0.638 ± 0.024  0.179 ± 0.003  0.778 ± 0.009  0.393 ± 0.050  0.158 ± 0.020  1.584 ± 0.201  1.526 ± 0.140  1.454 ± 0.106            0.417
+XGBoost       0.342 ± 0.021  0.618 ± 0.023  0.184 ± 0.004  0.661 ± 0.008  0.380 ± 0.046  0.153 ± 0.019  1.532 ± 0.185  1.436 ± 0.135  1.396 ± 0.084            0.319
+LightGBM      0.339 ± 0.024  0.614 ± 0.025  0.186 ± 0.005  0.711 ± 0.006  0.373 ± 0.051  0.150 ± 0.021  1.504 ± 0.206  1.456 ± 0.139  1.360 ± 0.103            0.371
+HistGB        0.323 ± 0.023  0.597 ± 0.024  0.195 ± 0.006  0.975 ± 0.003  0.367 ± 0.044  0.148 ± 0.018  1.481 ± 0.179  1.364 ± 0.111  1.292 ± 0.088            0.652
+Arbol_prof3   0.311 ± 0.017  0.594 ± 0.021  0.183 ± 0.003  0.348 ± 0.006  0.377 ± 0.038  0.152 ± 0.015  1.519 ± 0.153  1.397 ± 0.125  1.351 ± 0.083            0.037
+
+Diferencia PAREADA de PR-AUC contra LR (modelo − LR), media ± sd, % de folds que mejoran:
+  con_gpa  Arbol_prof3   − LR: -0.1205 ± 0.0269  (0 %)
+  con_gpa  RandomForest  − LR: -0.0199 ± 0.0178  (12 %)
+  con_gpa  HistGB        − LR: -0.0608 ± 0.0231  (0 %)
+  con_gpa  XGBoost       − LR: -0.0375 ± 0.0159  (0 %)
+  con_gpa  LightGBM      − LR: -0.0436 ± 0.0211  (0 %)
+  sin_gpa  Arbol_prof3   − LR: -0.0684 ± 0.0246  (0 %)
+  sin_gpa  RandomForest  − LR: -0.0185 ± 0.0220  (20 %)
+  sin_gpa  HistGB        − LR: -0.0564 ± 0.0243  (0 %)
+  sin_gpa  XGBoost       − LR: -0.0371 ± 0.0166  (0 %)
+  sin_gpa  LightGBM      − LR: -0.0402 ± 0.0237  (4 %)
+
+Efecto de quitar gpa (sin − con), PR-AUC por modelo:
+  LR            -0.0893 ± 0.0246
+  Arbol_prof3   -0.0372 ± 0.0220
+  RandomForest  -0.0879 ± 0.0259
+  HistGB        -0.0849 ± 0.0260
+  XGBoost       -0.0889 ± 0.0240
+  LightGBM      -0.0859 ± 0.0231
+
+Curvas de aprendizaje (PR-AUC, CV 5, tamaños 20–100 % del train):
+  LR            train 0.476 | val 0.466 | brecha 0.010 | val con 20 %: 0.466
+  Arbol_prof3   train 0.392 | val 0.345 | brecha 0.047 | val con 20 %: 0.347
+  RandomForest  train 0.789 | val 0.449 | brecha 0.340 | val con 20 %: 0.434
+  HistGB        train 0.988 | val 0.408 | brecha 0.580 | val con 20 %: 0.393
+  XGBoost       train 0.708 | val 0.426 | brecha 0.282 | val con 20 %: 0.412
+  LightGBM      train 0.764 | val 0.421 | brecha 0.342 | val con 20 %: 0.403
+
+Curvas de pérdida por iteración (logloss; split 80/20 interno de dev):
+  XGBoost   logloss val mínimo 0.5377 en iteración 33 de 600; al final: train 0.3392 / val 0.5853
+  LightGBM  logloss val mínimo 0.5366 en iteración 41 de 600; al final: train 0.2988 / val 0.5973
+  (referencia: logloss de la tasa base = 0.5606)

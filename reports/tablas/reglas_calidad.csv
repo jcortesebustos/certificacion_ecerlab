@@ -1,0 +1,18 @@
+,filas
+"gpa fuera de [1,7]",0
+"gpa == 7,0 (tope)",69
+"attendance fuera de [0,1]",0
+"attendance == 1,0 (tope)",193
+"failed_courses fuera de [0,10] o no entero",0
+study_hours < 0,0
+study_hours > 40,17
+study_hours > 60,9
+study_hours > 168 (imposible por semana),0
+study_hours == 0,65
+family_income < 100.000,0
+family_income == 100.000 (piso),58
+library_use < 0,0
+library_use == 0,81
+activities < 0,0
+scholarship no binaria,0
+dropout no binaria,0

@@ -1,0 +1,38 @@
+======== 1. Ablación (LR y HGB, CV 5x5 semilla 42; ΔPR-AUC = sin − con, pareado por fold) ========
+BASE LR: PR-AUC 0.4691 ± 0.030 | AUC 0.7187
+BASE HGB: PR-AUC 0.4089 ± 0.031 | AUC 0.6628
+                                            escenario modelo  PRAUC  dPRAUC  sd_dPR    AUC  folds_que_empeoran_%
+                                              SIN gpa     LR 0.3791 -0.0900  0.0246 0.6571                 100.0
+                                              SIN gpa    HGB 0.3245 -0.0844  0.0312 0.5981                 100.0
+                                       SIN attendance     LR 0.4673 -0.0017  0.0083 0.7161                  64.0
+                                       SIN attendance    HGB 0.4045 -0.0044  0.0235 0.6566                  48.0
+                                   SIN failed_courses     LR 0.4455 -0.0235  0.0153 0.7051                  92.0
+                                   SIN failed_courses    HGB 0.3762 -0.0327  0.0232 0.6444                  96.0
+                                      SIN scholarship     LR 0.4614 -0.0076  0.0047 0.7176                  92.0
+                                      SIN scholarship    HGB 0.4003 -0.0087  0.0168 0.6577                  72.0
+                                    SIN family_income     LR 0.4419 -0.0272  0.0196 0.6951                  88.0
+                                    SIN family_income    HGB 0.3682 -0.0407  0.0242 0.6341                 100.0
+                                      SIN study_hours     LR 0.4663 -0.0027  0.0164 0.7043                  68.0
+                                      SIN study_hours    HGB 0.4086 -0.0003  0.0225 0.6518                  52.0
+ SIN bloque académico (gpa+attendance+failed_courses)     LR 0.3504 -0.1187  0.0259 0.6258                 100.0
+ SIN bloque académico (gpa+attendance+failed_courses)    HGB 0.2873 -0.1216  0.0329 0.5576                 100.0
+    SIN gpa+attendance (medidas posiblemente tardías)     LR 0.3772 -0.0919  0.0253 0.6554                 100.0
+    SIN gpa+attendance (medidas posiblemente tardías)    HGB 0.3122 -0.0967  0.0310 0.5827                 100.0
+SIN bloque socioeconómico (family_income+scholarship)     LR 0.4348 -0.0342  0.0187 0.6931                  88.0
+SIN bloque socioeconómico (family_income+scholarship)    HGB 0.3670 -0.0419  0.0249 0.6301                  96.0
+
+======== 2. Etiqueta barajada con el pipeline real (AUC, CV 5, 20 permutaciones) ========
+LR: media 0.504, mín 0.469, máx 0.546  (esperado ≈ 0,50)
+HGB: media 0.499, mín 0.473, máx 0.525  (esperado ≈ 0,50)
+
+======== 3. Nulos informativos: dropout según cantidad de nulos por fila ========
+      n  tasa_dropout
+0  2467         0.244
+1   677         0.264
+2    56         0.232
+
+======== 4. Integridad del holdout ========
+sha256 holdout_ids coincide con paso00.json: True
+sha256 dev.csv coincide con paso00.json: True
+ids dev ∩ ids holdout = 0 (debe ser 0); n_holdout = 800
+Scripts de src/ que mencionan el CSV original o los ids del holdout: ['00_reservar_holdout.py', '02_fuga_fase4.py']

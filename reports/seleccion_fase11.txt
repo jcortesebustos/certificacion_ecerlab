@@ -1,0 +1,74 @@
+/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+  return func(X, **(kw_args if kw_args else {}))
+=== Candidatos de selección (LR C=1; métricas agrupadas fuera de fold; bootstrap pareado 2.000 vs Completo) ===
+                   vars_medias  PR_AUC    AUC  ΔPR vs Completo  IC95_PR_inf  IC95_PR_sup  ΔAUC_IC_inf  ΔAUC_IC_sup                veredicto_PR
+candidato                                                                                                                                     
+Completo(8)             8.0000  0.4638 0.7201           0.0000       0.0000       0.0000       0.0000       0.0000  sin diferencia demostrable
+Top-3(3 vars)           3.0000  0.4504 0.6957          -0.0134      -0.0313       0.0038      -0.0357      -0.0144  sin diferencia demostrable
+Top-4(4 vars)           4.0000  0.4551 0.7126          -0.0087      -0.0208       0.0027      -0.0146      -0.0005  sin diferencia demostrable
+Top-5(5 vars)           5.0000  0.4624 0.7143          -0.0014      -0.0119       0.0084      -0.0117      -0.0003  sin diferencia demostrable
+Top-6(6 vars)           6.0000  0.4645 0.7175           0.0006      -0.0062       0.0068      -0.0064       0.0013  sin diferencia demostrable
+Top-7(7 vars)           7.0000  0.4629 0.7181          -0.0010      -0.0066       0.0043      -0.0051       0.0012  sin diferencia demostrable
+ANOVA(k=3)              3.0000  0.4474 0.6938          -0.0165      -0.0341       0.0010      -0.0377      -0.0161  sin diferencia demostrable
+ANOVA(k=4)              4.0000  0.4557 0.7131          -0.0081      -0.0203       0.0037      -0.0143       0.0003  sin diferencia demostrable
+ANOVA(k=5)              5.0000  0.4578 0.7139          -0.0060      -0.0148       0.0020      -0.0115      -0.0012  sin diferencia demostrable
+ANOVA(k=6)              6.0000  0.4658 0.7181           0.0020      -0.0049       0.0088      -0.0061       0.0022  sin diferencia demostrable
+RFECV(LR)               7.0000  0.4594 0.7166          -0.0044      -0.0079      -0.0012      -0.0053      -0.0018         EMPEORA demostrable
+SFM(RandomForest)       6.0000  0.4598 0.7196          -0.0041      -0.0119       0.0040      -0.0059       0.0046  sin diferencia demostrable
+L1(C=0,05)              7.9600  0.4660 0.7212           0.0021      -0.0008       0.0050      -0.0009       0.0030  sin diferencia demostrable
+
+Regla: se queda con un subconjunto solo si NO empeora con IC95 (su IC de ΔPR-AUC no queda enteramente < 0) y es más simple.
+
+=== Variables elegidas dentro de cada fold (frecuencia en 25 folds) ===
+  ANOVA(k=3)           gpa:25, family_income:25, failed_courses:24, study_hours:1
+  ANOVA(k=4)           gpa:25, failed_courses:25, study_hours:25, family_income:25
+  ANOVA(k=5)           gpa:25, failed_courses:25, study_hours:25, family_income:25, attendance:14, scholarship:11
+  RFECV(LR)            gpa:25, failed_courses:25, study_hours:25, family_income:25, scholarship:25, attendance:20, library_use:16, activities:14
+  SFM(RandomForest)    gpa:25, attendance:25, failed_courses:25, study_hours:25, family_income:25, library_use:25
+  L1(C=0,05)           gpa:25, attendance:25, failed_courses:25, study_hours:25, family_income:25, library_use:25, scholarship:25, activities:24
+
+=== Interpretación (modelo completo, LR C=1) ===
+                              coef_std  coef_media_25f  coef_sd  %folds_signo_igual  importancia_RF  ANOVA_F  permutación(ΔPR-AUC al barajar)  perm_sd  %folds_barajar_MEJORA
+gpa                            -0.6303         -0.6303   0.0186            100.0000          0.3939 189.3730                           0.1296   0.0245                 0.0000
+family_income                  -0.4032         -0.4033   0.0248            100.0000          0.1992  66.7233                           0.0525   0.0159                 0.0000
+scholarship                    -0.3351         -0.3341   0.0456            100.0000          0.0188  13.5499                           0.0121   0.0048                 0.0000
+failed_courses                  0.3255          0.3258   0.0243            100.0000          0.1244  65.6538                           0.0456   0.0135                 0.0000
+study_hours                    -0.3051         -0.3056   0.0288            100.0000          0.1257  39.0834                           0.0209   0.0170                 8.0000
+missingindicator_gpa            0.2077          0.2067   0.0647            100.0000          0.0029   1.4228                              NaN      NaN                    NaN
+attendance                     -0.1666         -0.1666   0.0225            100.0000          0.0685  13.1275                           0.0088   0.0074                 8.0000
+library_use                    -0.1261         -0.1264   0.0194            100.0000          0.0478   4.6095                           0.0035   0.0058                32.0000
+missingindicator_study_hours    0.1176          0.1157   0.0972             84.0000          0.0015   0.7573                              NaN      NaN                    NaN
+missingindicator_attendance    -0.0889         -0.0884   0.0808             80.0000          0.0022   0.5588                              NaN      NaN                    NaN
+activities                     -0.0888         -0.0888   0.0275            100.0000          0.0151   4.6951                           0.0002   0.0047                36.0000
+
+Concordancia de rankings entre técnicas (Spearman, 8 variables):
+             |coef|  permutación     RF  ANOVA
+|coef|       1.0000       0.9300 0.7400 0.9000
+permutación  0.9300       1.0000 0.9000 0.9800
+RF           0.7400       0.9000 1.0000 0.8600
+ANOVA        0.9000       0.9800 0.8600 1.0000
+
+=== Árbol legible (profundidad 3, descriptivo sobre todo dev; variables en unidades estandarizadas) ===
+|--- gpa <= 0.16
+|   |--- family_income <= -0.09
+|   |   |--- failed_courses <= 0.47
+|   |   |   |--- class: 0
+|   |   |--- failed_courses >  0.47
+|   |   |   |--- class: 1
+|   |--- family_income >  -0.09
+|   |   |--- gpa <= -1.33
+|   |   |   |--- class: 0
+|   |   |--- gpa >  -1.33
+|   |   |   |--- class: 0
+|--- gpa >  0.16
+|   |--- family_income <= -0.96
+|   |   |--- study_hours <= 0.37
+|   |   |   |--- class: 0
+|   |   |--- study_hours >  0.37
+|   |   |   |--- class: 0
+|   |--- family_income >  -0.96
+|   |   |--- failed_courses <= -0.51
+|   |   |   |--- class: 0
+|   |   |--- failed_courses >  -0.51
+|   |   |   |--- class: 0
+

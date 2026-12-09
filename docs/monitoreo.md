@@ -1,0 +1,13 @@
+# Monitoreo y mejora continua (producción)
+Referencia: `models/referencia_monitoreo.json` (deciles de dev, tasa base 0,248, sha256 del dev). Script: `src/14_monitoreo.py`.
+
+| Qué | Cómo | Alerta | Acción |
+|---|---|---|---|
+| Deriva por variable | PSI mensual vs deciles de dev (nulos = categoría) | 0,10–0,25 revisar · > 0,25 deriva | Investigar origen (cambio de escala/captura); si persiste, reentrenar |
+| Tasa base | Deserción observada con n ≥ 500 | Fuera de p0 ± (2·EE + 0,02) (n=500: [0,189; 0,307]) | Recalibrar el intercepto (Platt) |
+| Calibración | Prob. media predicha vs tasa observada (≥ 1.000 desenlaces) | Diferencia > 0,03 o Brier +0,02 | Recalibrar o reentrenar |
+| Rendimiento | PR-AUC trimestral cuando haya desenlaces | < 0,40 (dev 0,46) | Reentrenar |
+| Equidad | Marcados y recall por tramo de ingreso y beca | Cambio de la brecha Q1–Q5 > 10 pts | Revisar con el equipo de política |
+| Valores anulados | Recuento del `UserWarning` de limpieza | > 1 % de filas | Revisar el origen de los datos |
+
+Versionado: cada reentrenamiento crea un artefacto nuevo (hash del dataset, ficha propia, tests); el anterior no se sobrescribe. El umbral es una probabilidad fija: no recalcular percentiles sobre datos nuevos. Validar el sistema contra el desenlace real del año siguiente antes de decidir recursos con él.

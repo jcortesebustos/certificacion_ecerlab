@@ -1,0 +1,104 @@
+Bootstrap pareado: 2000 remuestras de ALUMNOS (n=3200), semilla 42. Diferencia = A − B. 22 comparaciones: IC ajustado (Bonferroni) al nivel 99.77 %.
+Métrica agrupada sobre los 3.200 alumnos con predicciones fuera de fold (promedio de repeticiones). Bootstrap por GRUPOS: no posible (no hay colegio).
+
+Puntos de referencia (PR-AUC agrupada fuera de fold; prevalencia 0,248):
+  B1           PR-AUC 0.2481  AUC 0.5000
+  B2           PR-AUC 0.3866  AUC 0.6526
+  B3           PR-AUC 0.3021  AUC 0.5863
+  B4           PR-AUC 0.4506  AUC 0.6950
+  B5           PR-AUC 0.3526  AUC 0.6258
+  LR|con       PR-AUC 0.4638  AUC 0.7201
+  LR|sin       PR-AUC 0.3718  AUC 0.6598
+  RF|con       PR-AUC 0.4423  AUC 0.6953
+  RF|sin       PR-AUC 0.3525  AUC 0.6370
+  XGB|con      PR-AUC 0.4243  AUC 0.6881
+  XGB|sin      PR-AUC 0.3344  AUC 0.6180
+  LGBM|con     PR-AUC 0.4191  AUC 0.6799
+  LGBM|sin     PR-AUC 0.3309  AUC 0.6134
+  LRaf|con     PR-AUC 0.4272  AUC 0.6728
+  LRaf|sin     PR-AUC 0.3544  AUC 0.6310
+  XGBaf|con    PR-AUC 0.4409  AUC 0.7073
+  XGBaf|sin    PR-AUC 0.3492  AUC 0.6410
+  LGBMaf|con   PR-AUC 0.4420  AUC 0.7077
+  LGBMaf|sin   PR-AUC 0.3459  AUC 0.6373
+
+=== con gpa
+comparación (A − B)    métrica  A − B  IC95_inf  IC95_sup  IC_Bonf_inf  IC_Bonf_sup                  veredicto  P(A>B)
+        LR|con − B1     PR-AUC  0.216     0.184     0.248        0.170        0.264           MEJOR (IC95 > 0)   1.000
+        LR|con − B1        AUC  0.220     0.200     0.241        0.188        0.248           MEJOR (IC95 > 0)   1.000
+        LR|con − B1 Recall@20%  0.190     0.158     0.230        0.142        0.251           MEJOR (IC95 > 0)   1.000
+        LR|con − B2     PR-AUC  0.077     0.050     0.104        0.040        0.123           MEJOR (IC95 > 0)   1.000
+        LR|con − B2        AUC  0.068     0.050     0.087        0.042        0.095           MEJOR (IC95 > 0)   1.000
+        LR|con − B2 Recall@20%  0.087     0.059     0.115        0.045        0.134           MEJOR (IC95 > 0)   1.000
+        LR|con − B4     PR-AUC  0.013    -0.004     0.031       -0.017        0.040 sin diferencia demostrable   0.940
+        LR|con − B4        AUC  0.025     0.015     0.037        0.011        0.041           MEJOR (IC95 > 0)   1.000
+        LR|con − B4 Recall@20%  0.021     0.001     0.040       -0.008        0.053           MEJOR (IC95 > 0)   0.982
+            B4 − B2     PR-AUC  0.064     0.042     0.086        0.028        0.098           MEJOR (IC95 > 0)   1.000
+            B4 − B2        AUC  0.042     0.027     0.060        0.019        0.067           MEJOR (IC95 > 0)   1.000
+            B4 − B2 Recall@20%  0.066     0.038     0.091        0.028        0.105           MEJOR (IC95 > 0)   1.000
+    RF|con − LR|con     PR-AUC -0.022    -0.035    -0.008       -0.043       -0.001            PEOR (IC95 < 0)   0.001
+    RF|con − LR|con        AUC -0.025    -0.033    -0.016       -0.037       -0.013            PEOR (IC95 < 0)   0.000
+    RF|con − LR|con Recall@20% -0.019    -0.035    -0.003       -0.042        0.003            PEOR (IC95 < 0)   0.009
+   XGB|con − LR|con     PR-AUC -0.040    -0.054    -0.025       -0.062       -0.018            PEOR (IC95 < 0)   0.000
+   XGB|con − LR|con        AUC -0.032    -0.041    -0.023       -0.046       -0.019            PEOR (IC95 < 0)   0.000
+   XGB|con − LR|con Recall@20% -0.040    -0.055    -0.023       -0.065       -0.014            PEOR (IC95 < 0)   0.000
+  LGBM|con − LR|con     PR-AUC -0.045    -0.061    -0.028       -0.070       -0.020            PEOR (IC95 < 0)   0.000
+  LGBM|con − LR|con        AUC -0.040    -0.051    -0.030       -0.056       -0.025            PEOR (IC95 < 0)   0.000
+  LGBM|con − LR|con Recall@20% -0.045    -0.064    -0.028       -0.073       -0.020            PEOR (IC95 < 0)   0.000
+   HGB|con − LR|con     PR-AUC -0.062    -0.081    -0.042       -0.090       -0.031            PEOR (IC95 < 0)   0.000
+   HGB|con − LR|con        AUC -0.059    -0.072    -0.046       -0.080       -0.041            PEOR (IC95 < 0)   0.000
+   HGB|con − LR|con Recall@20% -0.054    -0.074    -0.034       -0.086       -0.025            PEOR (IC95 < 0)   0.000
+Arbol3|con − LR|con     PR-AUC -0.101    -0.123    -0.080       -0.138       -0.070            PEOR (IC95 < 0)   0.000
+Arbol3|con − LR|con        AUC -0.073    -0.088    -0.059       -0.095       -0.053            PEOR (IC95 < 0)   0.000
+Arbol3|con − LR|con Recall@20% -0.079    -0.102    -0.060       -0.113       -0.051            PEOR (IC95 < 0)   0.000
+
+=== con gpa (afinados, 1 rep.)
+comparación (A − B)    métrica  A − B  IC95_inf  IC95_sup  IC_Bonf_inf  IC_Bonf_sup                  veredicto  P(A>B)
+ XGBaf|con − LR|con     PR-AUC -0.022    -0.034    -0.009       -0.042       -0.003            PEOR (IC95 < 0)   0.001
+ XGBaf|con − LR|con        AUC -0.011    -0.018    -0.004       -0.022        0.000            PEOR (IC95 < 0)   0.002
+ XGBaf|con − LR|con Recall@20% -0.010    -0.026     0.009       -0.036        0.019 sin diferencia demostrable   0.145
+LGBMaf|con − LR|con     PR-AUC -0.021    -0.034    -0.007       -0.039        0.000            PEOR (IC95 < 0)   0.003
+LGBMaf|con − LR|con        AUC -0.011    -0.018    -0.003       -0.022        0.001            PEOR (IC95 < 0)   0.004
+LGBMaf|con − LR|con Recall@20% -0.004    -0.022     0.014       -0.031        0.025 sin diferencia demostrable   0.317
+  RFaf|con − LR|con     PR-AUC -0.036    -0.053    -0.020       -0.061       -0.013            PEOR (IC95 < 0)   0.000
+  RFaf|con − LR|con        AUC -0.023    -0.032    -0.014       -0.036       -0.010            PEOR (IC95 < 0)   0.000
+  RFaf|con − LR|con Recall@20% -0.018    -0.036     0.003       -0.047        0.014 sin diferencia demostrable   0.037
+  LRaf|con − LR|con     PR-AUC -0.035    -0.052    -0.019       -0.061       -0.009            PEOR (IC95 < 0)   0.000
+  LRaf|con − LR|con        AUC -0.046    -0.061    -0.031       -0.070       -0.023            PEOR (IC95 < 0)   0.000
+  LRaf|con − LR|con Recall@20% -0.045    -0.075    -0.019       -0.092       -0.004            PEOR (IC95 < 0)   0.001
+
+=== sin gpa
+comparación (A − B)    métrica  A − B  IC95_inf  IC95_sup  IC_Bonf_inf  IC_Bonf_sup                  veredicto  P(A>B)
+        LR|sin − B1     PR-AUC  0.124     0.100     0.154        0.090        0.171           MEJOR (IC95 > 0)   1.000
+        LR|sin − B1        AUC  0.160     0.138     0.182        0.128        0.193           MEJOR (IC95 > 0)   1.000
+        LR|sin − B1 Recall@20%  0.113     0.082     0.150        0.066        0.170           MEJOR (IC95 > 0)   1.000
+        LR|sin − B5     PR-AUC  0.019     0.002     0.038       -0.008        0.051           MEJOR (IC95 > 0)   0.986
+        LR|sin − B5        AUC  0.034     0.019     0.050        0.008        0.057           MEJOR (IC95 > 0)   1.000
+        LR|sin − B5 Recall@20%  0.018    -0.008     0.040       -0.020        0.053 sin diferencia demostrable   0.906
+    RF|sin − LR|sin     PR-AUC -0.019    -0.036    -0.003       -0.044        0.007            PEOR (IC95 < 0)   0.011
+    RF|sin − LR|sin        AUC -0.023    -0.033    -0.012       -0.037       -0.005            PEOR (IC95 < 0)   0.000
+    RF|sin − LR|sin Recall@20% -0.013    -0.032     0.006       -0.043        0.014 sin diferencia demostrable   0.076
+   XGB|sin − LR|sin     PR-AUC -0.037    -0.055    -0.021       -0.064       -0.012            PEOR (IC95 < 0)   0.000
+   XGB|sin − LR|sin        AUC -0.042    -0.053    -0.030       -0.059       -0.023            PEOR (IC95 < 0)   0.000
+   XGB|sin − LR|sin Recall@20% -0.030    -0.050    -0.011       -0.059       -0.000            PEOR (IC95 < 0)   0.002
+  LGBM|sin − LR|sin     PR-AUC -0.041    -0.060    -0.023       -0.068       -0.015            PEOR (IC95 < 0)   0.000
+  LGBM|sin − LR|sin        AUC -0.046    -0.060    -0.033       -0.066       -0.025            PEOR (IC95 < 0)   0.000
+  LGBM|sin − LR|sin Recall@20% -0.025    -0.047    -0.005       -0.060        0.006            PEOR (IC95 < 0)   0.008
+
+=== sin gpa (afinados, 1 rep.)
+comparación (A − B)    métrica  A − B  IC95_inf  IC95_sup  IC_Bonf_inf  IC_Bonf_sup                  veredicto  P(A>B)
+ XGBaf|sin − LR|sin     PR-AUC -0.020    -0.034    -0.006       -0.041        0.000            PEOR (IC95 < 0)   0.002
+ XGBaf|sin − LR|sin        AUC -0.017    -0.026    -0.008       -0.029       -0.003            PEOR (IC95 < 0)   0.000
+ XGBaf|sin − LR|sin Recall@20%  0.004    -0.017     0.023       -0.032        0.035 sin diferencia demostrable   0.594
+LGBMaf|sin − LR|sin     PR-AUC -0.023    -0.039    -0.009       -0.049        0.001            PEOR (IC95 < 0)   0.002
+LGBMaf|sin − LR|sin        AUC -0.020    -0.030    -0.011       -0.036       -0.006            PEOR (IC95 < 0)   0.000
+LGBMaf|sin − LR|sin Recall@20% -0.005    -0.032     0.012       -0.041        0.024 sin diferencia demostrable   0.158
+
+=== efecto de gpa
+comparación (A − B)    métrica  A − B  IC95_inf  IC95_sup  IC_Bonf_inf  IC_Bonf_sup        veredicto  P(A>B)
+    LR|con − LR|sin     PR-AUC  0.092     0.064     0.116        0.050        0.128 MEJOR (IC95 > 0)   1.000
+    LR|con − LR|sin        AUC  0.060     0.044     0.077        0.035        0.086 MEJOR (IC95 > 0)   1.000
+    LR|con − LR|sin Recall@20%  0.077     0.053     0.102        0.034        0.114 MEJOR (IC95 > 0)   1.000
+            B4 − B5     PR-AUC  0.098     0.070     0.123        0.058        0.136 MEJOR (IC95 > 0)   1.000
+            B4 − B5        AUC  0.069     0.050     0.088        0.042        0.099 MEJOR (IC95 > 0)   1.000
+            B4 − B5 Recall@20%  0.074     0.046     0.101        0.034        0.116 MEJOR (IC95 > 0)   1.000

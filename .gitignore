@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+mlflow.db
+mlruns/
+.claude/settings.local.json
+models/prueba_fase6_*.joblib
+.claude/
+CLAUDE.md

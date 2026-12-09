@@ -1,0 +1,10 @@
+[con_gpa] modelo_desercion_con_gpa.joblib  sha256=fc99243f39e7fa12…  columnas requeridas=['gpa', 'family_income', 'failed_courses', 'study_hours', 'scholarship', 'attendance']
+        PR-AUC 0.4645  AUC 0.7175  Brier 0.1646  ECE 0.0153
+        Corte: p >= 0.3718  marcados en dev 20.0 %  precisión 0.487  recall 0.392  lift 1.96
+        equivalencia con pipeline evaluado: max|Δp| = 4.44e-16; recarga en proceso nuevo: sin cambio
+[sin_gpa] modelo_desercion_sin_gpa.joblib  sha256=11389a0c3a385bc4…  columnas requeridas=['family_income', 'failed_courses', 'study_hours', 'scholarship', 'attendance']
+        PR-AUC 0.3696  AUC 0.6550  Brier 0.1766  ECE 0.0215
+        Corte: p >= 0.3345  marcados en dev 20.0 %  precisión 0.388  recall 0.312  lift 1.56
+        equivalencia con pipeline evaluado: max|Δp| = 2.22e-16; recarga en proceso nuevo: sin cambio
+
+HOLDOUT NO TOCADO: este script no lee data/ANEXO_N1_dataset.csv más que para su hash.

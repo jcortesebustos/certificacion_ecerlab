@@ -1,0 +1,109 @@
+{
+  "artefacto": "modelo_desercion_con_gpa.joblib",
+  "variante": "con_gpa",
+  "algoritmo": "LogisticRegression(C=1.0, l2) dentro de Pipeline sklearn",
+  "creado_utc": "2026-12-09T15:33:48+00:00",
+  "objetivo": "riesgo de deserción (abandona o se cambia de colegio), K-12 Chile",
+  "columnas_crudas_requeridas": [
+    "gpa",
+    "family_income",
+    "failed_courses",
+    "study_hours",
+    "scholarship",
+    "attendance"
+  ],
+  "columnas_modelo": [
+    "gpa",
+    "family_income",
+    "failed_courses",
+    "study_hours",
+    "attendance",
+    "missingindicator_gpa",
+    "missingindicator_attendance",
+    "missingindicator_study_hours",
+    "scholarship"
+  ],
+  "coeficientes_estandarizados": {
+    "gpa": -0.6295173497330319,
+    "family_income": -0.39823945702097374,
+    "failed_courses": 0.3208054861222389,
+    "study_hours": -0.30222107211224186,
+    "attendance": -0.16768608143492802,
+    "missingindicator_gpa": 0.19730910035216684,
+    "missingindicator_attendance": -0.06829839810447547,
+    "missingindicator_study_hours": 0.10892366590401657,
+    "scholarship": -0.338973801854694
+  },
+  "intercepto": -1.196929284034744,
+  "reglas_limpieza": {
+    "gpa": [
+      1.0,
+      7.0
+    ],
+    "attendance": [
+      0.0,
+      1.0
+    ],
+    "failed_courses": [
+      0.0,
+      10.0
+    ],
+    "study_hours": [
+      0.0,
+      40.0
+    ],
+    "family_income": [
+      0.0,
+      5000000.0
+    ]
+  },
+  "metricas_calculadas_por_el_pipeline": {
+    "PR_AUC_cv_fuera_de_fold": 0.46446268691800013,
+    "AUC_cv_fuera_de_fold": 0.7175294341811298,
+    "Brier_cv_fuera_de_fold": 0.1646211790446796,
+    "ECE_cv_fuera_de_fold": 0.015255001577621361,
+    "prevalencia_dev": 0.248125,
+    "corte_top_20pct": {
+      "umbral_probabilidad": 0.3718,
+      "marcados_dev_pct": 19.96875,
+      "precision_dev": 0.486697965571205,
+      "recall_dev": 0.3916876574307305,
+      "lift_dev": 1.961503135803345
+    }
+  },
+  "validacion": "RepeatedStratifiedKFold 5x5 semilla 42 sobre dev (3.200 alumnos únicos); holdout 800 reservado en PASO 00",
+  "equivalencia_con_pipeline_evaluado_max_abs_dif": 4.440892098500626e-16,
+  "versiones": {
+    "python": "3.12.10",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0"
+  },
+  "hashes_sha256": {
+    "preproc.py": "be5065a3eaa8c9bdea9df02f3867e3279ef46a99900076a14e1b499e1a1e7313",
+    "validacion.py": "5fad47ab8e452691aeb23f5fc9eb6cc189c5fdef738ef19169110141cc818970",
+    "requirements.txt": "33d59e5c14ff6143ea64b008da26e64b2990d9e1163b3173abef2339fe807c7c",
+    "dataset_original": "6485b51f39232c1cccf2eac7aae4a10209a11f27d926f681f21d14cb030bbaa6",
+    "dev.csv": "6a2806f879761c31a8fc53a13c168a57fce1d8f3b3ca93a3b221cee7bdce1bbf",
+    "holdout_ids.csv": "82e8c134011205eb9dd2f7c7dd72912898b4bcb867a41fe60b3f8f4f94ae0b8a",
+    "modelo.joblib": "fc99243f39e7fa129fee853a6cef149b6f621d0353f929232e74209429d3e4de"
+  },
+  "advertencias": [
+    "Cargar con `sys.path` incluyendo src/ (el pickle referencia preproc._limpieza).",
+    "Valores fuera de rango se anulan (NaN) y se imputan con la mediana de entrenamiento; se emite un UserWarning con el recuento.",
+    "Formato numérico chileno aceptado en texto: coma decimal, punto separador de miles (solo family_income).",
+    "El corte es un umbral de probabilidad FIJO fijado en desarrollo; no recalcular percentiles sobre datos nuevos.",
+    "Las alertas se concentran en los tramos de menor ingreso (modelo calibrado por tramo)."
+  ],
+  "limitaciones": [
+    "No hay colegio ni fecha: fuga por grupo y temporal no verificables; no validado frente a colegios nuevos.",
+    "La etiqueta mezcla abandono y cambio de colegio.",
+    "Sin diccionario de datos oficial: unidades y momento de medición de las variables son supuestos del usuario.",
+    "Datos con señales de ser sintéticos (variables casi independientes, |r| <= 0,05).",
+    "Equidad evaluada solo por tramos de ingreso y beca (no hay género ni otros atributos sensibles).",
+    "Sin máximo definido para activities (variable descartada del modelo final)."
+  ],
+  "commit_git_estado_evaluado": "4078620a8b9b7857e92346353c09ab079eb124a3"
+}

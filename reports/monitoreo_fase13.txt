@@ -1,0 +1,11 @@
+PSI por variable (referencia = dev completo)
+variable          mitad A vs ref  mitad B vs ref    gpa−0,5 / ingreso×0,7 / horas×1,5
+gpa                       0.0016          0.0016                               0.2237
+attendance                0.0043          0.0043                               0.0000
+study_hours               0.0049          0.0046                               0.6524
+family_income             0.0044          0.0045                               0.8916
+failed_courses            0.0010          0.0010                               0.0000
+scholarship               0.0002          0.0002                               0.0000
+Tasa base: con n=500 la banda de no-alerta es [0.189; 0.307] (p0=0.248)
+Tasa base: con n=2000 la banda de no-alerta es [0.209; 0.287] (p0=0.248)
+Referencia guardada en models/referencia_monitoreo.json

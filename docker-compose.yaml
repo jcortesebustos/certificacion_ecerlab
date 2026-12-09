@@ -1,0 +1,17 @@
+name: ecerlab
+services:
+  ia:
+    image: python:3.11-slim
+    container_name: ecerlab_ia
+    working_dir: /workspace
+    tty: true
+    stdin_open: true
+    environment:
+      - DEBIAN_FRONTEND=noninteractive
+      - TZ=Etc/UTC
+    volumes:
+      - ${ECERLAB_HOST_DIR}:/workspace
+    ports:
+      - "8888:8888"
+      - "8080:8080"
+    command: [ "bash", "-lc", "sleep infinity" ]

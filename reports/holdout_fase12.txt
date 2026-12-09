@@ -1,0 +1,92 @@
+Integridad OK: artefactos, preproc.py, dev.csv e ids del holdout coinciden con la ficha y la declaración.
+Holdout: 800 alumnos únicos, prevalencia 0.249 (dev 0.248)
+
+========== CON_GPA (umbral dev p ≥ 0.3718) ==========
+PR-AUC 0.5336 (dev CV 0.4645; tasa base 0.249) | AUC 0.7628 (dev 0.7175) | Brier 0.1553 (dev 0.1646) | ECE 0.0488
+Con el corte de dev: marca 142 de 800 (17.8 %; esperado ≈ 20 %) | precisión 0.570 (dev 0.487) | recall 0.407 (dev 0.392) | lift 2.29
+Matriz de confusión: VP=81 FP=61 FN=118 VN=540
+
+Benchmarks marcando el MISMO número de alumnos (k=142):
+                         precisión  recall
+regla gpa más bajo (B2)      0.423   0.302
+regresión 3 vars (B4)        0.521   0.372
+tasa base (azar)             0.249   0.177
+MODELO con_gpa               0.570   0.407
+
+IC95 bootstrap (2.000 remuestras de los 800 alumnos del holdout):
+  PR_AUC           0.536  [0.461; 0.609]
+  AUC              0.762  [0.723; 0.800]
+  precisión        0.570  [0.489; 0.652]
+  recall           0.406  [0.339; 0.474]
+  dPrec_vs_B2      +0.152  [+0.078; +0.224]  -> MEJOR
+  dRec_vs_B2       +0.108  [+0.056; +0.160]  -> MEJOR
+  dPrec_vs_Bexig   +0.054  [+0.000; +0.110]  -> sin diferencia demostrable
+  dRec_vs_Bexig    +0.038  [+0.000; +0.077]  -> sin diferencia demostrable
+
+Equidad en el holdout (corte de dev):
+                            n  tasa_real  riesgo_predicho  marcados_%  recall   FPR
+ingreso Q1 (más bajo) 160.000      0.381            0.347      40.625   0.607 0.283
+        Q2            150.000      0.347            0.264      22.000   0.481 0.082
+        Q3            169.000      0.195            0.225      10.651   0.212 0.081
+        Q4            164.000      0.177            0.202      11.585   0.310 0.074
+        Q5 (más alto) 157.000      0.153            0.170       4.459   0.125 0.030
+beca    con beca      294.000      0.238            0.212      12.925   0.271 0.085
+        sin beca      506.000      0.255            0.258      20.553   0.481 0.111
+
+ESTABILIDAD (50 particiones 80/20 de los 4.000 únicos; usa TODOS los datos; reentrena con la misma receta):
+      PR_AUC   AUC  precisión  recall  marcados_pct  Brier
+mean   0.478 0.728      0.494   0.411        20.733  0.163
+std    0.031 0.018      0.034   0.032         1.511  0.004
+min    0.421 0.677      0.419   0.332        17.750  0.155
+5%     0.433 0.701      0.444   0.359        18.350  0.156
+50%    0.481 0.730      0.497   0.417        20.438  0.163
+95%    0.532 0.759      0.546   0.452        23.319  0.170
+max    0.540 0.764      0.570   0.467        24.125  0.172
+Percentil del holdout dentro de esa distribución: {'PR_AUC': '96', 'AUC': '96', 'precisión': '100', 'recall': '46'}
+Fuera del rango de los 50 holdouts: ninguna métrica
+
+========== SIN_GPA (umbral dev p ≥ 0.3345) ==========
+PR-AUC 0.4245 (dev CV 0.3696; tasa base 0.249) | AUC 0.7028 (dev 0.6550) | Brier 0.1700 (dev 0.1766) | ECE 0.0489
+Con el corte de dev: marca 143 de 800 (17.9 %; esperado ≈ 20 %) | precisión 0.483 (dev 0.388) | recall 0.347 (dev 0.312) | lift 1.94
+Matriz de confusión: VP=69 FP=74 FN=130 VN=527
+
+Benchmarks marcando el MISMO número de alumnos (k=143):
+                         precisión  recall
+regla gpa más bajo (B2)      0.420   0.302
+regresión 3 vars (B4)        0.462   0.332
+tasa base (azar)             0.249   0.179
+MODELO sin_gpa               0.483   0.347
+
+IC95 bootstrap (2.000 remuestras de los 800 alumnos del holdout):
+  PR_AUC           0.430  [0.362; 0.497]
+  AUC              0.702  [0.659; 0.743]
+  precisión        0.482  [0.400; 0.565]
+  recall           0.346  [0.278; 0.413]
+  dPrec_vs_B2      +0.063  [-0.039; +0.161]  -> sin diferencia demostrable
+  dRec_vs_B2       +0.046  [-0.026; +0.117]  -> sin diferencia demostrable
+  dPrec_vs_Bexig   +0.024  [-0.041; +0.090]  -> sin diferencia demostrable
+  dRec_vs_Bexig    +0.018  [-0.030; +0.065]  -> sin diferencia demostrable
+
+Equidad en el holdout (corte de dev):
+                            n  tasa_real  riesgo_predicho  marcados_%  recall   FPR
+ingreso Q1 (más bajo) 160.000      0.381            0.340      50.625   0.639 0.424
+        Q2            150.000      0.347            0.272      22.667   0.404 0.133
+        Q3            169.000      0.195            0.236       7.101   0.091 0.066
+        Q4            164.000      0.177            0.200       7.317   0.172 0.052
+        Q5 (más alto) 157.000      0.153            0.166       2.548   0.042 0.023
+beca    con beca      294.000      0.238            0.211      11.905   0.271 0.071
+        sin beca      506.000      0.255            0.260      21.344   0.388 0.154
+
+ESTABILIDAD (50 particiones 80/20 de los 4.000 únicos; usa TODOS los datos; reentrena con la misma receta):
+      PR_AUC   AUC  precisión  recall  marcados_pct  Brier
+mean   0.379 0.662      0.404   0.337        20.828  0.176
+std    0.028 0.021      0.035   0.029         1.923  0.004
+min    0.324 0.614      0.329   0.271        16.750  0.170
+5%     0.336 0.620      0.345   0.286        18.306  0.171
+50%    0.380 0.662      0.406   0.342        20.812  0.176
+95%    0.422 0.692      0.452   0.382        24.706  0.182
+max    0.448 0.707      0.482   0.392        26.250  0.184
+Percentil del holdout dentro de esa distribución: {'PR_AUC': '96', 'AUC': '98', 'precisión': '100', 'recall': '64'}
+Fuera del rango de los 50 holdouts: ninguna métrica
+
+Resultado guardado (solo lectura): holdout_resultado.json
