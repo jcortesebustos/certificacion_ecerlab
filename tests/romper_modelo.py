@@ -43,7 +43,7 @@ def correr(var, nombre, modelo=None, src=None, ficha=None, hash_modelo=False, su
         env["FICHA_RUTA"] = str(ficha)
     if sumas is not None:
         env["SUMAS_RUTA"] = str(sumas)
-    r = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover", "-s", str(RAIZ / "tests")],
+    r = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover", "-s", str(RAIZ / "tests"), "-p", "test_modelo.py"],
                        capture_output=True, text=True, env=env, cwd=str(tmp))
     return sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", r.stderr, re.M)))
 
@@ -116,7 +116,7 @@ def main():
         with open(corrupto, "ab") as fh:
             fh.write(b"0")
         env = dict(os.environ, VARIANTE=var, MODELO_RUTA=str(corrupto))
-        r = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover", "-s", str(RAIZ / "tests")], capture_output=True, text=True, env=env, cwd=str(tmp))
+        r = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover", "-s", str(RAIZ / "tests"), "-p", "test_modelo.py"], capture_output=True, text=True, env=env, cwd=str(tmp))
         f = sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", r.stderr, re.M)))
         ok_total &= bool(f); print(f"{'artefacto alterado (hash)':44} {'✔ ' + ', '.join(f)[:105] if f else '✘ NO DETECTADA'}")
         j = json.loads((RAIZ / "models" / f"modelo_desercion_{var}.json").read_text())

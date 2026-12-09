@@ -5,7 +5,7 @@ Alerta temprana de deserción (abandono o cambio de colegio) para EDUData Soluti
 ## Reproducir
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt   # versiones fijadas con ==
-.venv/bin/python -I -m unittest discover -s tests -v        # 19 tests del artefacto (VARIANTE=sin_gpa para el otro modelo)
+.venv/bin/python -I -m unittest discover -s tests -v        # 25 tests: 20 del artefacto (VARIANTE=sin_gpa para el otro modelo) + 5 del script de uso
 .venv/bin/python tests/romper_modelo.py                      # roturas a propósito: todas deben ser detectadas
 ```
 Semilla 42 en todo. Cada script crea sus carpetas y funciona desde cualquier directorio. **No reejecutar `src/00_reservar_holdout.py` ni `src/12_holdout_final.py`** (el primero invalida el holdout; el segundo ya aborta porque existe `reports/holdout_resultado.json`).
@@ -29,6 +29,7 @@ Semilla 42 en todo. Cada script crea sus carpetas y funciona desde cualquier dir
 | `13_anexo2_metricas.py` | — | Métricas del Anexo 2 (dev) | `anexo2_metricas.txt` |
 | `14_monitoreo.py` | 13 | Referencia de monitoreo y PSI | `monitoreo_fase13.txt`, `models/referencia_monitoreo.json` |
 | `15_afinado_lr_corregido.py` | 13 (revisión) | Afinado de la LR con solver correcto vs `liblinear` | `afinado_lr_corregido_fase9b.txt` |
+| `17_predecir.py` | uso | **Predice el riesgo de un CSV de alumnos** (verifica hashes, avisa de valores ilegibles) | — |
 | `16_ece_comparable.py` | 13 (revisión) | ECE de dev en submuestras de n = 800 vs holdout | `ece_comparable.txt` |
 
 ## Entregables
@@ -36,6 +37,12 @@ Semilla 42 en todo. Cada script crea sus carpetas y funciona desde cualquier dir
 - Cargar: `sys.path.insert(0, "src"); m = joblib.load(...); m.predict_proba(df_crudo)[:, 1]`. Marcar si `p ≥ 0,3718` (principal) o `≥ 0,3345` (sin `gpa`). La ficha trae versiones, métricas, hashes, advertencias y limitaciones.
 - `docs/eleccion_modelo.md`: elección declarada **antes** del holdout (incluye la desviación de la regla de parsimonia). `docs/sesion_01_encuadre.md`: bitácora. `docs/anexo2_borrador.md`: borrador del Anexo 2. `reports/RESUMEN.md`: informe.
 - `docs/monitoreo.md`: criterios de deriva y recalibración.
+
+## Usar el modelo
+```bash
+.venv/bin/python src/17_predecir.py alumnos.csv --modelo con_gpa --salida riesgo.csv     # --sep ";" si el CSV viene de Excel chileno
+```
+Entrada: columnas `gpa, family_income, failed_courses, study_hours, scholarship, attendance` (sin `gpa` con `--modelo sin_gpa`), en formato chileno; se admite una columna `id` y columnas extra. Salida: `id`, `probabilidad_riesgo` y `alerta` (1 si p ≥ umbral de la ficha: 0,3718 con `gpa`, 0,3345 sin él). El script verifica el sha256 del modelo y de `preproc.py`, y avisa de valores fuera de rango, ilegibles e ingresos bajo 100.000 CLP (posible formato EE. UU.).
 
 ## Uso y advertencias de producción
 - Entregar los valores **en formato chileno** (coma decimal; punto de miles). Formatos como «900,000» (EE. UU.), «85%» o beca «Sí»/booleana se leen como dato faltante **sin aviso** (se imputa mediana/moda).
