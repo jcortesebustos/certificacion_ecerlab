@@ -29,7 +29,7 @@
 ## Fases 2–4 cerradas (2026-12-09)
 - **Fase 2** (auditoría): `reports/auditoria_fuga.txt`, 0 alertas ALTA/MEDIA. AUC univariado máx. `gpa` 0,662.
 - **Fase 3** (EDA): `src/01_eda.py`, `reports/eda_resumen.txt`, figuras y tablas. 9 decisiones de preprocesamiento aprobadas por el usuario con revisión del ml-engineer; **decisión 4 cambiada: `study_hours` > 60 se deja SIN tocar y se declara** (ΔPR-AUC ≈ 0, dropout 22,2 % en esas filas).
-- **Fase 4** (fuga): `src/02_fuga_fase4.py`, `reports/fuga_fase4.txt`, `reports/tablas/ablacion.csv`. Etiqueta barajada con pipeline real: AUC 0,505 (LR) / 0,499 (HGB). Holdout intacto (hashes OK).
+- **Fase 4** (fuga): `src/02_fuga_fase4.py`, `reports/fuga_fase4.txt`, `reports/tablas/ablacion.csv`. Etiqueta barajada con pipeline real: AUC 0,504 (LR) / 0,499 (HGB). Holdout intacto (hashes OK).
   - Usuario: **`gpa` es legítima** (promedio de notas). Estrategia aprobada: **entregar dos modelos, con y sin `gpa`** (sensibilidad). `gpa` concentra ~41 % de la mejora de PR-AUC sobre la prevalencia.
   - Declarados como no verificables: fuga temporal, fuga por grupo, medición tardía de variables (sin fechas), piso de 100.000 en `family_income` (supuesto: piso real; el usuario no respondió explícitamente).
   - Limitación: el diccionario pegado por el usuario se calculó con todos los datos (incluye holdout).
@@ -118,6 +118,6 @@ Confirmado A1 (sin fuga: umbrales y benchmarks salen solo de dev) y A2 (equivale
 - **Equidad/calibración del holdout** más optimista que los datos (Q2 −0,083; Q3–Q5 sobreestimados): RESUMEN y fichas corregidos.
 - **ECE no comparable** (n distinto): `src/16_ece_comparable.py`: holdout 0,0488 ≈ p95 de dev con n=800 (0,0487).
 - **Roturas no detectadas** (reglas de rango de gpa/attendance/failed_courses dentro del artefacto, moda de beca, ficha sin hash, ficha casi tautológica) → tests nuevos, `models/SHA256SUMS`, 19 tests; el arnés detecta 21/20 roturas.
-- **Cifra mal transcrita:** etiqueta barajada con el pipeline 0,505/0,498 (había escrito 0,505/0,499).
+- **Etiqueta barajada:** dos corridas con el pipeline real dan 0,504/0,499 (`fuga_fase4.txt`, LR/HGB) y 0,505/0,498 (`pipeline_fase6.txt`, lineal/árboles); ambas ≈ 0,50. Cada cifra se cita con su fuente (en `docs/anexo2_borrador.md` había citado la de Fase 6 con números de la Fase 4; corregido). El 0,500 del auditor es solo un control de sanidad del auditor.
 - **Entrada ilegible imputada en silencio** («Sí», «85%»): no se cambia `preproc.py` (invalidaría hashes y artefactos); se declara como limitación.
 - «Percentil 96–100» reformulado: PR-AUC/AUC p96–98; precisión p100 por marcar menos; recall mediano.
