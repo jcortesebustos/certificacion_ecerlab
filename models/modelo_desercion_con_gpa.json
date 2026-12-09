@@ -108,6 +108,6 @@
     "Holdout (800 alumnos): ECE 0,049 comparable con el de dev solo con submuestras de igual tamaño (n=800); los IC por alumnos son optimistas.",
     "Evaluación de equidad (holdout): marcados Q1 41 % vs Q5 4,5 %; recall 0,61 vs 0,125; con beca 0,27 vs sin beca 0,48."
   ],
-  "commit_git_estado_evaluado": "691847e568b63fffc236727763af4fe6585201bd",
+  "commit_git_estado_evaluado": "241994d167224e52823a52c562762e97f6af315a",
   "errata_2026-12-09": "advertencia de calibración por tramo y limitaciones ampliadas tras la revisión independiente final; métricas y artefacto sin cambios."
 }
