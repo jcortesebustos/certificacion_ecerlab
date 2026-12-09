@@ -29,7 +29,7 @@
 ## Fases 2–4 cerradas (2026-12-09)
 - **Fase 2** (auditoría): `reports/auditoria_fuga.txt`, 0 alertas ALTA/MEDIA. AUC univariado máx. `gpa` 0,662.
 - **Fase 3** (EDA): `src/01_eda.py`, `reports/eda_resumen.txt`, figuras y tablas. 9 decisiones de preprocesamiento aprobadas por el usuario con revisión del ml-engineer; **decisión 4 cambiada: `study_hours` > 60 se deja SIN tocar y se declara** (ΔPR-AUC ≈ 0, dropout 22,2 % en esas filas).
-- **Fase 4** (fuga): `src/02_fuga_fase4.py`, `reports/fuga_fase4.txt`, `reports/tablas/ablacion.csv`. Etiqueta barajada con pipeline real: AUC 0,504 (LR) / 0,499 (HGB). Holdout intacto (hashes OK).
+- **Fase 4** (fuga): `src/02_fuga_fase4.py`, `reports/fuga_fase4.txt`, `reports/tablas/ablacion.csv`. Etiqueta barajada con pipeline real: AUC 0,505 (LR) / 0,499 (HGB). Holdout intacto (hashes OK).
   - Usuario: **`gpa` es legítima** (promedio de notas). Estrategia aprobada: **entregar dos modelos, con y sin `gpa`** (sensibilidad). `gpa` concentra ~41 % de la mejora de PR-AUC sobre la prevalencia.
   - Declarados como no verificables: fuga temporal, fuga por grupo, medición tardía de variables (sin fechas), piso de 100.000 en `family_income` (supuesto: piso real; el usuario no respondió explícitamente).
   - Limitación: el diccionario pegado por el usuario se calculó con todos los datos (incluye holdout).
@@ -107,6 +107,17 @@ Evidencia: `reports/holdout_fase12.txt`, `reports/holdout_resultado.json` (solo 
 - No se reajusta nada tras ver el holdout.
 
 ## Fase 13 (2026-12-09): empaquetado, tests y documentación
-- `tests/test_modelo.py` (17 tests; ambas variantes pasan) y `tests/romper_modelo.py` (11 roturas detectadas; hallazgo propio: los tests de métricas con `clone` no evaluaban el artefacto → se añadió `test_artefacto_es_reproducible_desde_el_codigo`). `C=1e6` solo lo detecta el test de hiperparámetros (límite declarado).
+- `tests/test_modelo.py` (17 tests; **corrección posterior: con `sin_gpa` fallaba `test_artefacto_es_reproducible_desde_el_codigo` por un piso fijo de PR-AUC 0,40 y esta frase «ambas variantes pasan» era falsa; arreglado**) y `tests/romper_modelo.py` (11 roturas detectadas; hallazgo propio: los tests de métricas con `clone` no evaluaban el artefacto → se añadió `test_artefacto_es_reproducible_desde_el_codigo`). `C=1e6` solo lo detecta el test de hiperparámetros (límite declarado).
 - `src/14_monitoreo.py` + `docs/monitoreo.md` + `models/referencia_monitoreo.json` (PSI: mitades de dev ≤ 0,005; desplazamientos sintéticos > 0,22).
 - `README.md`, `reports/RESUMEN.md`. Pendiente: revisión independiente final y decisión sobre Git.
+
+## Revisión independiente final (data-scientist, Opus) y correcciones (2026-12-09)
+Confirmado A1 (sin fuga: umbrales y benchmarks salen solo de dev) y A2 (equivalencia 4e-16; hashes). Parcial/refutado y corregido:
+- **Suite con `sin_gpa` fallaba** (piso fijo 0,40 vs PR-AUC en dev 0,378) → piso relativo a la ficha; el arnés ahora prueba ambas variantes.
+- **+0,002 del afinado corregido sin evidencia en el proyecto** → `src/15_afinado_lr_corregido.py`: ΔPR-AUC +0,0021 ± 0,0043 (3/5), Brier 0,1649 vs 0,1646; `liblinear` reproduce el defecto (Brier 0,181).
+- **Equidad/calibración del holdout** más optimista que los datos (Q2 −0,083; Q3–Q5 sobreestimados): RESUMEN y fichas corregidos.
+- **ECE no comparable** (n distinto): `src/16_ece_comparable.py`: holdout 0,0488 ≈ p95 de dev con n=800 (0,0487).
+- **Roturas no detectadas** (reglas de rango de gpa/attendance/failed_courses dentro del artefacto, moda de beca, ficha sin hash, ficha casi tautológica) → tests nuevos, `models/SHA256SUMS`, 19 tests; el arnés detecta 21/20 roturas.
+- **Cifra mal transcrita:** etiqueta barajada con el pipeline 0,505/0,498 (había escrito 0,505/0,499).
+- **Entrada ilegible imputada en silencio** («Sí», «85%»): no se cambia `preproc.py` (invalidaría hashes y artefactos); se declara como limitación.
+- «Percentil 96–100» reformulado: PR-AUC/AUC p96–98; precisión p100 por marcar menos; recall mediano.

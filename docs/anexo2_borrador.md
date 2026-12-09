@@ -22,7 +22,7 @@ xgboost==3.4.1
 ```
 **Recursos medidos:** Apple M1 Max (10 núcleos), 32 GB de RAM, dataset de 350 KB (≈ 0,001 % de la RAM) → Pandas basta; **Docker descartado** (el `docker-compose.yaml` fija Python 3.11 y no aporta a este tamaño). No hay dependencias de sistema salvo `libomp` (ya instalada) para XGBoost/LightGBM. El Anexo 3 queda fuera (se entrega por repositorio público).
 **Variables de entorno:** [PENDIENTE: definir con el usuario. Propuesta mínima: `PYTHONHASHSEED=42` y `MLFLOW_TRACKING_URI=sqlite:///mlflow.db`; hoy el proyecto controla la reproducibilidad con semillas, `.python-version` y versiones fijadas.]
-**Acciones para reproducibilidad y calidad:** semillas fijas; holdout de 800 alumnos reservado **antes** de cualquier análisis (solo ids; `src/00_reservar_holdout.py` no se puede reejecutar); todo el preprocesamiento dentro de un `Pipeline` ajustado solo con entrenamiento; hashes sha256 de datos, código y modelo en la ficha del artefacto; scripts numerados `src/00…13`, ejecutables desde cualquier directorio.
+**Acciones para reproducibilidad y calidad:** semillas fijas; holdout de 800 alumnos reservado **antes** de cualquier análisis (solo ids; `src/00_reservar_holdout.py` no se puede reejecutar); todo el preprocesamiento dentro de un `Pipeline` ajustado solo con entrenamiento; hashes sha256 de datos, código y modelo en la ficha del artefacto; scripts numerados `src/00…16`, ejecutables desde cualquier directorio.
 
 ---
 ## 2. Análisis de dataset inicial
@@ -46,7 +46,7 @@ xgboost==3.4.1
 - Distribuciones casi normales **cortadas en un límite** (censuras): `gpa` = 7,0 (69 filas), `attendance` = 1,0 (193), ingreso = 100.000 (58), ceros en `study_hours` (65) y `library_use` (81). `study_hours` tiene unos 17 valores > 40 separados del cuerpo (que llega a ~28 h).
 - **Señal** (Mann-Whitney, corrección de Holm): fuerte en `gpa` (d de Cohen −0,59), clara en ingreso (−0,34), reprobadas (+0,32) y horas de estudio (−0,23); débil en asistencia y beca; **no significativas** `activities` (p Holm 0,056) y `library_use` (0,066). Con beca desertó el 20,9 %, sin beca el 26,8 % (χ² p = 0,0003).
 - **Nulos no informativos:** la tasa de deserción con y sin nulo no difiere (p = 0,26 / 0,50 / 0,39).
-- **Auditoría de fuga** (`reports/auditoria_fuga.txt`): 0 alertas ALTA/MEDIA; etiqueta barajada AUC 0,500; fuga temporal y por grupo **no verificables** (no hay fecha ni colegio).
+- **Auditoría de fuga** (`reports/auditoria_fuga.txt`): 0 alertas ALTA/MEDIA; etiqueta barajada con el pipeline AUC 0,505/0,498 (el control del auditor da 0,500); fuga temporal y por grupo **no verificables** (no hay fecha ni colegio).
 
 ---
 ## 3. Selección de variables
@@ -220,7 +220,7 @@ Afinado **anidado** (Optuna TPE, 30 pruebas, `MedianPruner`, semilla 42; externo
 
 ---
 ## 9. Hallazgos
-**Pruebas funcionales del flujo** (`reports/pipeline_fase6.txt`, todas aprobadas): el escalado se ajusta solo con entrenamiento (media 0 / desv. 1 en train; test cercano, no exacto); signos de coeficientes coherentes y estables en 25 folds; el modelo guardado se recarga en un **proceso nuevo** con predicción idéntica; valores absurdos (gpa = 99, ingreso = 1e12, texto) dan la misma predicción que un dato faltante; falla explícita si falta una columna; etiqueta barajada con el pipeline real → AUC 0,504 (lineal) y 0,499 (árboles).
+**Pruebas funcionales del flujo** (`reports/pipeline_fase6.txt`, todas aprobadas): el escalado se ajusta solo con entrenamiento (media 0 / desv. 1 en train; test cercano, no exacto); signos de coeficientes coherentes y estables en 25 folds; el modelo guardado se recarga en un **proceso nuevo** con predicción idéntica; valores absurdos (gpa = 99, ingreso = 1e12, texto) dan la misma predicción que un dato faltante; falla explícita si falta una columna; etiqueta barajada con el pipeline real → AUC 0,505 (lineal) y 0,498 (árboles).
 **Hallazgos de la revisión independiente (`python-pro`, `ml-engineer`) y su corrección:**
 1. El modelo guardado leía las reglas de limpieza del `preproc.py` vigente (editarlo cambiaba las predicciones de 0,096 a 0,265) → reglas **congeladas dentro del artefacto** + sha256 del código.
 2. Sin tope superior de ingreso, el modelo lineal extrapolaba a p ≈ 0 → máximos de negocio (5 M CLP, 40 h, 5,0).
@@ -240,4 +240,4 @@ Ajuste simple y de bajo riesgo en los **parámetros de uso** del modelo: el **um
 | **Después:** top 20 % (p ≥ 0,3718) | 200 | **97** | 103 | 0,487 | **0,392** | **0,434** | 1,96 |
 
 **Lectura:** con el umbral por defecto el sistema casi no alerta (solo 7 % de alumnos) y deja pasar 8 de cada 10 desertores. Con el corte del 20 % se **detecta más del doble** (44 → 97 por cada 1.000) a costa de más falsas alarmas (29 → 103) y algo menos de precisión; el F1 sube de 0,273 a 0,434. Es un cambio de configuración (no se reentrena nada) y es reversible.
-**[PENDIENTE]** Verificación final con el **holdout** (800 alumnos, evaluación única) (revisión de la Fase 9 cerrada; falta el visto bueno del usuario).
+**[PENDIENTE]** Verificación final con el **holdout** (800 alumnos, evaluación única) **Resultado del holdout (evaluado una vez):** M1 PR-AUC 0,534 [0,461; 0,609], AUC 0,763, marca 17,8 %, precisión 0,570, recall 0,407; mejor que en desarrollo por azar favorable (percentil 96–98), esperar ≈ 0,48 de PR-AUC. Ver `reports/RESUMEN.md` sección 10.

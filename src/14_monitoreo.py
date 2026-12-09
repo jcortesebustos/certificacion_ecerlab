@@ -6,7 +6,7 @@ Criterios (declarados; ajustar con el equipo de operación):
   PSI < 0,10 estable · 0,10–0,25 alerta (revisar) · > 0,25 deriva (no usar sin recalibrar/reentrenar).
   Tasa base: con n ≥ 500 alumnos con desenlace observado, si queda fuera de [p0 ± 2·√(p0(1−p0)/n) ± 0,02] → recalibrar.
   Calibración: con ≥ 1.000 desenlaces, si |prob. media predicha − tasa observada| > 0,03 o Brier empeora > 0,02 → recalibrar (Platt) o reentrenar.
-  Rendimiento: PR-AUC trimestral < 0,40 (referencia dev 0,46; piso = IC inferior del holdout 0,46) → reentrenar.
+  Rendimiento: PR-AUC trimestral < 0,40 (referencia dev 0,46; piso definido con dev, ≈ 2 EE bajo la referencia) → reentrenar.
   Versionado: cada reentrenamiento genera un artefacto NUEVO con sha256 del dataset y ficha propia; el anterior no se sobrescribe.
 """
 import hashlib

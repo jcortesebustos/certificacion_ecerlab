@@ -5,7 +5,7 @@ Alerta temprana de deserción (abandono o cambio de colegio) para EDUData Soluti
 ## Reproducir
 ```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt   # versiones fijadas con ==
-.venv/bin/python -I -m unittest discover -s tests -v        # 17 tests del artefacto
+.venv/bin/python -I -m unittest discover -s tests -v        # 19 tests del artefacto (VARIANTE=sin_gpa para el otro modelo)
 .venv/bin/python tests/romper_modelo.py                      # roturas a propósito: todas deben ser detectadas
 ```
 Semilla 42 en todo. Cada script crea sus carpetas y funciona desde cualquier directorio. **No reejecutar `src/00_reservar_holdout.py` ni `src/12_holdout_final.py`** (el primero invalida el holdout; el segundo ya aborta porque existe `reports/holdout_resultado.json`).
@@ -28,6 +28,8 @@ Semilla 42 en todo. Cada script crea sus carpetas y funciona desde cualquier dir
 | `12_holdout_final.py` | 12 | Holdout, **una sola vez** | `holdout_fase12.txt`, `holdout_resultado.json` |
 | `13_anexo2_metricas.py` | — | Métricas del Anexo 2 (dev) | `anexo2_metricas.txt` |
 | `14_monitoreo.py` | 13 | Referencia de monitoreo y PSI | `monitoreo_fase13.txt`, `models/referencia_monitoreo.json` |
+| `15_afinado_lr_corregido.py` | 13 (revisión) | Afinado de la LR con solver correcto vs `liblinear` | `afinado_lr_corregido_fase9b.txt` |
+| `16_ece_comparable.py` | 13 (revisión) | ECE de dev en submuestras de n = 800 vs holdout | `ece_comparable.txt` |
 
 ## Entregables
 - `models/modelo_desercion_con_gpa.joblib` (+ `.json`): **modelo principal**, regresión logística (C = 1) con 6 variables. `…sin_gpa…`: variante de sensibilidad (5 variables).

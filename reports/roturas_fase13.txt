@@ -1,16 +1,51 @@
-Control (modelo real, sin hash del modelo): tests que fallan = ninguno
 
-Rotura                                         Tests que la detectan
-etiqueta barajada                              ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
-solo 100 filas                                 ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
-regularización extrema (C=1e-6)                ✔ test_calibracion_global_y_corte, test_hiperparametros_declarados, test_metricas_recalculadas_coinciden_con_ficha, test_pendiente_de_calibracion
-regularización nula (C=1e6, sobreajuste)       ✔ test_hiperparametros_declarados
-sin indicadores de nulo                        ✔ test_columnas_transformadas_coinciden_con_ficha, test_indicadores_de_nulo_presentes
-variable prohibida (id) como feature           ✔ test_artefacto_es_reproducible_desde_el_codigo, test_calibracion_global_y_corte, test_columnas_transformadas_coinciden_con_ficha, test_fila_cruda_formato_chileno_y_absurdos, test_metricas_recalculadas_coinciden_con_ficha, test_monotonia_del_riesgo, test_nulos_y_texto_no_rompen, test_pendiente_de_calibracion, test_variables_prohibidas_en_el_modelo
-fuga: la etiqueta como feature                 ✔ test_artefacto_es_reproducible_desde_el_codigo, test_calibracion_global_y_corte, test_columnas_transformadas_coinciden_con_ficha, test_fila_cruda_formato_chileno_y_absurdos, test_metricas_recalculadas_coinciden_con_ficha, test_monotonia_del_riesgo, test_nulos_y_texto_no_rompen, test_pendiente_de_calibracion, test_variables_prohibidas_en_el_modelo
-entrenado con pesos 'balanced'                 ✔ test_calibracion_global_y_corte, test_hiperparametros_declarados, test_metricas_recalculadas_coinciden_con_ficha
-signo de gpa invertido                         ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
-código cambiado sin reentrenar (preproc.py)    ✔ test_hash_codigo_y_datos
-artefacto alterado (hash)                      ✔ test_hash_modelo
+===== con_gpa =====
+Control (modelo real): tests que fallan = ninguno
+Rotura                                       Tests que la detectan
+etiqueta barajada                            ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
+solo 100 filas                               ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
+regularización extrema (C=1e-6)              ✔ test_calibracion_global_y_corte, test_hiperparametros_declarados, test_metricas_recalculadas_coinciden_co
+regularización nula (C=1e6)                  ✔ test_hiperparametros_declarados
+sin indicadores de nulo                      ✔ test_columnas_transformadas_coinciden_con_ficha, test_indicadores_de_nulo_presentes
+variable prohibida (id)                      ✔ test_artefacto_es_reproducible_desde_el_codigo, test_calibracion_global_y_corte, test_columnas_transforma
+fuga: la etiqueta como feature               ✔ test_artefacto_es_reproducible_desde_el_codigo, test_calibracion_global_y_corte, test_columnas_transforma
+pesos 'balanced'                             ✔ test_calibracion_global_y_corte, test_hiperparametros_declarados, test_metricas_recalculadas_coinciden_co
+signo de family_income invertido             ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
+intercepto desplazado +0,5                   ✔ test_artefacto_es_reproducible_desde_el_codigo
+coeficientes permutados                      ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
+regla de rango alterada: attendance          ✔ test_reglas_congeladas_en_el_artefacto
+regla de rango alterada: failed_courses      ✔ test_reglas_congeladas_en_el_artefacto
+regla de rango alterada: family_income       ✔ test_reglas_congeladas_en_el_artefacto
+regla de rango alterada: gpa                 ✔ test_reglas_congeladas_en_el_artefacto
+moda de beca alterada (0→1)                  ✔ test_moda_de_beca_es_cero
+código cambiado sin reentrenar               ✔ test_hash_codigo_y_datos
+artefacto alterado (hash)                    ✔ test_hash_modelo
+ficha: umbral alterado                       ✔ test_ficha_con_hash_registrado
+ficha: limitaciones vaciadas                 ✔ test_ficha_completa, test_ficha_con_hash_registrado
+ficha: coeficiente falsificado               ✔ test_ficha_con_hash_registrado
+
+===== sin_gpa =====
+Control (modelo real): tests que fallan = ninguno
+Rotura                                       Tests que la detectan
+etiqueta barajada                            ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
+solo 100 filas                               ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
+regularización extrema (C=1e-6)              ✔ test_calibracion_global_y_corte, test_hiperparametros_declarados, test_metricas_recalculadas_coinciden_co
+regularización nula (C=1e6)                  ✔ test_hiperparametros_declarados
+sin indicadores de nulo                      ✔ test_columnas_transformadas_coinciden_con_ficha, test_indicadores_de_nulo_presentes
+variable prohibida (id)                      ✔ test_artefacto_es_reproducible_desde_el_codigo, test_calibracion_global_y_corte, test_columnas_transforma
+fuga: la etiqueta como feature               ✔ test_artefacto_es_reproducible_desde_el_codigo, test_calibracion_global_y_corte, test_columnas_transforma
+pesos 'balanced'                             ✔ test_calibracion_global_y_corte, test_hiperparametros_declarados, test_metricas_recalculadas_coinciden_co
+signo de family_income invertido             ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
+intercepto desplazado +0,5                   ✔ test_artefacto_es_reproducible_desde_el_codigo
+coeficientes permutados                      ✔ test_artefacto_es_reproducible_desde_el_codigo, test_monotonia_del_riesgo
+regla de rango alterada: attendance          ✔ test_reglas_congeladas_en_el_artefacto
+regla de rango alterada: failed_courses      ✔ test_reglas_congeladas_en_el_artefacto
+regla de rango alterada: family_income       ✔ test_reglas_congeladas_en_el_artefacto
+moda de beca alterada (0→1)                  ✔ test_moda_de_beca_es_cero
+código cambiado sin reentrenar               ✔ test_hash_codigo_y_datos
+artefacto alterado (hash)                    ✔ test_hash_modelo
+ficha: umbral alterado                       ✔ test_calibracion_global_y_corte, test_ficha_con_hash_registrado
+ficha: limitaciones vaciadas                 ✔ test_ficha_completa, test_ficha_con_hash_registrado
+ficha: coeficiente falsificado               ✔ test_ficha_con_hash_registrado
 
 RESULTADO: todas las roturas fueron detectadas

@@ -31,9 +31,13 @@ def sha(p):
 
 def cargar():
     base = VARIANTES[VAR]
-    ficha = json.loads((RAIZ / "models" / f"{base}.json").read_text(encoding="utf-8"))
+    ficha = json.loads(Path(os.environ.get("FICHA_RUTA", RAIZ / "models" / f"{base}.json")).read_text(encoding="utf-8"))
     ruta = Path(os.environ.get("MODELO_RUTA", RAIZ / "models" / f"{base}.joblib"))
     return joblib.load(ruta), ficha, ruta
+
+
+def ruta_ficha():
+    return Path(os.environ.get("FICHA_RUTA", RAIZ / "models" / f"{VARIANTES[VAR]}.json"))
 
 
 def dev():
@@ -135,7 +139,8 @@ class TestArtefacto(unittest.TestCase):
         dif = np.abs(nuevo.predict_proba(self.X)[:, 1] - self.m.predict_proba(self.X)[:, 1]).max()
         self.assertLess(dif, 1e-6, f"el artefacto no sale de entrenar con todo dev (Δp máx {dif:.3g})")
         met = average_precision_score(self.y, self.m.predict_proba(self.X)[:, 1])
-        self.assertGreater(met, 0.40, "PR-AUC en dev del artefacto demasiado baja")
+        piso = self.f["metricas_calculadas_por_el_pipeline"]["PR_AUC_cv_fuera_de_fold"] - 0.03
+        self.assertGreater(met, piso, f"PR-AUC en dev del artefacto ({met:.3f}) bajo el piso de la ficha ({piso:.3f})")
 
     # --- fila cruda y robustez
     def _fila(self, **kw):
@@ -182,12 +187,32 @@ class TestArtefacto(unittest.TestCase):
         for k in ("versiones", "hashes_sha256", "advertencias", "limitaciones", "metricas_calculadas_por_el_pipeline", "validacion"):
             self.assertTrue(self.f.get(k), f"ficha sin {k}")
         self.assertTrue(any("umbral" in a.lower() for a in self.f["advertencias"]))
-        self.assertTrue(any("grupo" in a.lower() for a in self.f["limitaciones"]))
+        lim = " ".join(self.f["limitaciones"]).lower()
+        for palabra in ("grupo", "temporal", "sintétic", "etiqueta", "diccionario", "equidad"):
+            self.assertIn(palabra, lim, f"la ficha no declara la limitación «{palabra}»")
+        self.assertGreaterEqual(len(self.f["limitaciones"]), 6)
+        self.assertGreaterEqual(len(self.f["advertencias"]), 4)
 
     def test_reglas_congeladas_en_el_artefacto(self):
+        """Las 5 reglas de rango del modelo, literales (definidas por el usuario) y coherentes con la ficha."""
+        esperado = {"gpa": (1.0, 7.0), "attendance": (0.0, 1.0), "failed_courses": (0.0, 10.0),
+                    "study_hours": (0.0, 40.0), "family_income": (0.0, 5_000_000.0)}
         r = self.m.named_steps["limpieza"].kw_args["rangos"]
-        self.assertEqual(tuple(r["study_hours"]), (0.0, 40.0))
-        self.assertEqual(tuple(r["family_income"]), (0.0, 5_000_000.0))
+        for c, (lo, hi) in esperado.items():
+            if c in self.cols:
+                self.assertEqual((float(r[c][0]), float(r[c][1])), (lo, hi), f"regla de rango alterada en el artefacto: {c}")
+                self.assertEqual(list(map(float, self.f["reglas_limpieza"][c])), [lo, hi], f"ficha incoherente: {c}")
+
+    def test_moda_de_beca_es_cero(self):
+        imp = self.m.named_steps["prep"].named_transformers_["beca"]
+        self.assertEqual(float(imp.statistics_[0]), 0.0)
+
+    def test_ficha_con_hash_registrado(self):
+        """La ficha no puede alterarse sin que falle: su sha256 está en models/SHA256SUMS."""
+        sumas = dict(l.split("  ", 1)[::-1] for l in (RAIZ / "models" / "SHA256SUMS").read_text().splitlines() if l.strip())
+        nombre = f"{VARIANTES[VAR]}.json"
+        self.assertEqual(sha(ruta_ficha()), sumas[nombre], "la ficha cambió respecto de models/SHA256SUMS")
+        self.assertEqual(sha(RAIZ / "models" / "referencia_monitoreo.json"), sumas["referencia_monitoreo.json"])
 
 
 if __name__ == "__main__":

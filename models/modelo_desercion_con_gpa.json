@@ -95,7 +95,7 @@
     "Valores fuera de rango se anulan (NaN) y se imputan con la mediana de entrenamiento; se emite un UserWarning con el recuento.",
     "Formato numérico chileno aceptado en texto: coma decimal, punto separador de miles (solo family_income).",
     "El corte es un umbral de probabilidad FIJO fijado en desarrollo; no recalcular percentiles sobre datos nuevos.",
-    "Las alertas se concentran en los tramos de menor ingreso (modelo calibrado por tramo)."
+    "Las alertas se concentran en los tramos de menor ingreso. La calibración por tramo se verificó en desarrollo; en el holdout los tramos Q1–Q2 quedaron subestimados (Q2: real 0,347 vs predicha 0,264) y Q3–Q5 sobreestimados (reports/holdout_fase12.txt)."
   ],
   "limitaciones": [
     "No hay colegio ni fecha: fuga por grupo y temporal no verificables; no validado frente a colegios nuevos.",
@@ -103,7 +103,11 @@
     "Sin diccionario de datos oficial: unidades y momento de medición de las variables son supuestos del usuario.",
     "Datos con señales de ser sintéticos (variables casi independientes, |r| <= 0,05).",
     "Equidad evaluada solo por tramos de ingreso y beca (no hay género ni otros atributos sensibles).",
-    "Sin máximo definido para activities (variable descartada del modelo final)."
+    "Sin máximo definido para activities (variable descartada del modelo final).",
+    "Texto ilegible se imputa en silencio con la mediana/moda (p. ej. beca «Sí» o asistencia «85%» → dato faltante); el aviso solo cuenta valores fuera de rango.",
+    "Holdout (800 alumnos): ECE 0,049 comparable con el de dev solo con submuestras de igual tamaño (n=800); los IC por alumnos son optimistas.",
+    "Evaluación de equidad (holdout): marcados Q1 41 % vs Q5 4,5 %; recall 0,61 vs 0,125; con beca 0,27 vs sin beca 0,48."
   ],
-  "commit_git_estado_evaluado": "691847e568b63fffc236727763af4fe6585201bd"
+  "commit_git_estado_evaluado": "691847e568b63fffc236727763af4fe6585201bd",
+  "errata_2026-12-09": "advertencia de calibración por tramo y limitaciones ampliadas tras la revisión independiente final; métricas y artefacto sin cambios."
 }
