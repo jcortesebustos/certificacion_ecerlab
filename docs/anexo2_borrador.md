@@ -22,7 +22,7 @@ xgboost==3.4.1
 ```
 **Recursos medidos:** Apple M1 Max (10 núcleos), 32 GB de RAM, dataset de 350 KB (≈ 0,001 % de la RAM) → Pandas basta; **Docker descartado** (el `docker-compose.yaml` fija Python 3.11 y no aporta a este tamaño). No hay dependencias de sistema salvo `libomp` (ya instalada) para XGBoost/LightGBM. El Anexo 3 queda fuera (se entrega por repositorio público).
 **Repositorio:** código bajo Git (`main`); `.claude/` y `CLAUDE.md` quedan fuera del repositorio por decisión del usuario.
-**Variables de entorno:** [PENDIENTE: definir con el usuario. Propuesta mínima: `PYTHONHASHSEED=42` y `MLFLOW_TRACKING_URI=sqlite:///mlflow.db`; hoy el proyecto controla la reproducibilidad con semillas, `.python-version` y versiones fijadas.]
+**Variables de entorno (definidas por el usuario):** `PYTHONHASHSEED=42` (reproducibilidad del hash de Python) y `MLFLOW_TRACKING_URI=sqlite:///mlflow.db` (registro de experimentos de MLflow en un archivo SQLite local, porque el backend de archivos está en mantenimiento). Complementan las semillas fijas (42) del código, `.python-version` y las versiones fijadas con `==`.
 **Acciones para reproducibilidad y calidad:** semillas fijas; holdout de 800 alumnos reservado **antes** de cualquier análisis (solo ids; `src/00_reservar_holdout.py` no se puede reejecutar); todo el preprocesamiento dentro de un `Pipeline` ajustado solo con entrenamiento; hashes sha256 de datos, código y modelo en la ficha del artefacto; scripts numerados `src/00…16`, ejecutables desde cualquier directorio.
 
 ---
