@@ -37,5 +37,12 @@ Semilla 42 en todo. Cada script crea sus carpetas y funciona desde cualquier dir
 - `docs/eleccion_modelo.md`: elección declarada **antes** del holdout (incluye la desviación de la regla de parsimonia). `docs/sesion_01_encuadre.md`: bitácora. `docs/anexo2_borrador.md`: borrador del Anexo 2. `reports/RESUMEN.md`: informe.
 - `docs/monitoreo.md`: criterios de deriva y recalibración.
 
+## Uso y advertencias de producción
+- Entregar los valores **en formato chileno** (coma decimal; punto de miles). Formatos como «900,000» (EE. UU.), «85%» o beca «Sí»/booleana se leen como dato faltante **sin aviso** (se imputa mediana/moda).
+- Usar `predict_proba` y comparar con el umbral de la ficha; `predict()` usa el umbral 0,5, no el del corte.
+- El modelo guardado referencia las funciones de `src/preproc.py` por nombre: **editar `preproc.py` cambia las predicciones**, y lo detecta el test de hash.
+- `docker-compose.yaml` (Python 3.11) **no se usa y no instala** `requirements.txt` (numpy/scipy/xgboost fijados exigen ≥ 3.12). Se trabaja con `uv` + Python 3.12.
+- `ANEXO N°1 dataset.csv` (raíz) es la copia original intacta; `data/ANEXO_N1_dataset.csv` es idéntica (mismo sha256).
+
 ## Limitaciones principales
 Sin colegio ni fecha: fuga por grupo y temporal **no verificables**; la etiqueta mezcla abandono y cambio de colegio; sin diccionario oficial; datos con indicios de ser sintéticos; equidad solo por ingreso y beca; IC por alumnos (optimistas). Detalle en `reports/RESUMEN.md`.

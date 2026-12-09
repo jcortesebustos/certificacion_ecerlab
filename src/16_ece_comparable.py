@@ -24,9 +24,13 @@ oof = np.load(RAIZ / "reports" / "oof" / "fase11_modelos_oof.npz")
 h = json.loads((RAIZ / "reports" / "holdout_resultado.json").read_text())
 rng = np.random.default_rng(42)
 for clave, var in (("M1", "con_gpa"), ("M2", "sin_gpa")):
-    p = oof[clave][0]
-    completo = ece(y, p)
-    sub = np.array([ece(y[i], p[i]) for i in (rng.choice(len(y), 800, replace=False) for _ in range(1000))])
     eh = h[var]["holdout"]["ECE"]
-    print(f"{clave}: ECE dev n=3.200 = {completo:.4f} | dev en submuestras n=800: media {sub.mean():.4f}, p5 {np.percentile(sub, 5):.4f}, "
-          f"p95 {np.percentile(sub, 95):.4f} | holdout n=800 = {eh:.4f} → P(sub ≥ holdout) = {(sub >= eh).mean():.3f}")
+    completos, medias, p95s, probs = [], [], [], []
+    for r in range(oof[clave].shape[0]):  # las 5 repeticiones de la CV (la ficha usa la media de las 5)
+        p = oof[clave][r]
+        completos.append(ece(y, p))
+        sub = np.array([ece(y[i], p[i]) for i in (rng.choice(len(y), 800, replace=False) for _ in range(1000))])
+        medias.append(sub.mean()); p95s.append(np.percentile(sub, 95)); probs.append((sub >= eh).mean())
+    print(f"{clave}: ECE dev n=3.200 (media de 5 repeticiones) = {np.mean(completos):.4f} [rep 0: {completos[0]:.4f}] | dev en submuestras n=800: "
+          f"media {np.mean(medias):.4f}, p95 {np.mean(p95s):.4f} | holdout n=800 = {eh:.4f} → P(sub ≥ holdout) por repetición: "
+          + ", ".join(f"{v:.3f}" for v in probs) + f" (supera el p95 en {sum(v < 0.05 for v in probs)} de 5)")

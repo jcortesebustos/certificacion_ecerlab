@@ -132,9 +132,9 @@
   },
   "scholarship": {
    "cortes": [
-    -Infinity,
+    null,
     0.5,
-    Infinity
+    null
    ],
    "fracciones": [
     0.661875,

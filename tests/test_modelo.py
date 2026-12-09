@@ -86,6 +86,9 @@ class TestArtefacto(unittest.TestCase):
 
     def test_hiperparametros_declarados(self):
         lr = self.m.named_steps["modelo"]
+        ref = preproc.construir_final(self.cols).named_steps["modelo"]
+        self.assertEqual(lr.get_params(), ref.get_params(), "hiperparámetros distintos de la receta (C, max_iter, tol, solver…)")
+        self.assertEqual(self.m.sha256_preproc_, sha(SRC / "preproc.py"), "sello sha256_preproc_ no coincide con preproc.py")
         self.assertEqual(lr.C, 1.0)
         self.assertIsNone(lr.class_weight)
 
@@ -134,8 +137,7 @@ class TestArtefacto(unittest.TestCase):
 
     def test_artefacto_es_reproducible_desde_el_codigo(self):
         """El artefacto entregado == reentrenar con el código vigente sobre dev (detecta etiqueta barajada, pocas filas, C distinto…)."""
-        from sklearn.base import clone
-        nuevo = clone(self.m).fit(self.X, self.y)
+        nuevo = preproc.construir_final(self.cols).fit(self.X[self.cols], self.y)  # receta vigente, no un clon del artefacto
         dif = np.abs(nuevo.predict_proba(self.X)[:, 1] - self.m.predict_proba(self.X)[:, 1]).max()
         self.assertLess(dif, 1e-6, f"el artefacto no sale de entrenar con todo dev (Δp máx {dif:.3g})")
         met = average_precision_score(self.y, self.m.predict_proba(self.X)[:, 1])
@@ -207,9 +209,33 @@ class TestArtefacto(unittest.TestCase):
         imp = self.m.named_steps["prep"].named_transformers_["beca"]
         self.assertEqual(float(imp.statistics_[0]), 0.0)
 
+    def test_ficha_coincide_con_el_modelo(self):
+        """La ficha no puede falsificarse (aunque se recalcule su hash): coeficientes, intercepto, versiones, métricas y corte se contrastan."""
+        lr = self.m.named_steps["modelo"]
+        nom = list(self.m[:-1].get_feature_names_out())
+        for k, v in zip(nom, lr.coef_[0]):
+            self.assertAlmostEqual(self.f["coeficientes_estandarizados"][k], float(v), places=9, msg=f"coeficiente {k} de la ficha")
+        self.assertAlmostEqual(self.f["intercepto"], float(lr.intercept_[0]), places=9)
+        import platform, scipy, sklearn
+        v = self.f["versiones"]
+        self.assertEqual((v["python"], v["scikit-learn"], v["pandas"], v["numpy"], v["scipy"], v["joblib"]),
+                         (platform.python_version(), sklearn.__version__, pd.__version__, np.__version__, scipy.__version__, joblib.__version__))
+        prom = self._oof().mean(axis=0)
+        c = self.f["metricas_calculadas_por_el_pipeline"]["corte_top_20pct"]
+        k = int(round(0.20 * len(prom)))
+        self.assertAlmostEqual(float(np.round(np.sort(prom)[::-1][k - 1], 4)), c["umbral_probabilidad"], delta=2e-4, msg="umbral de la ficha")
+        marc = prom >= c["umbral_probabilidad"]; tp = self.y[marc].sum()
+        self.assertAlmostEqual(tp / marc.sum(), c["precision_dev"], delta=0.002)
+        self.assertAlmostEqual(tp / self.y.sum(), c["recall_dev"], delta=0.002)
+        self.assertAlmostEqual((tp / marc.sum()) / self.y.mean(), c["lift_dev"], delta=0.01)
+        met = self.f["metricas_calculadas_por_el_pipeline"]
+        self.assertAlmostEqual(float(np.mean([average_precision_score(self.y, p) for p in self._oof()])), met["PR_AUC_cv_fuera_de_fold"], delta=0.002)
+        self.assertEqual(self.f["hashes_sha256"]["requirements.txt"], sha(RAIZ / "requirements.txt"))
+        self.assertEqual(self.f["hashes_sha256"]["validacion.py"], sha(SRC / "validacion.py"))
+
     def test_ficha_con_hash_registrado(self):
         """La ficha no puede alterarse sin que falle: su sha256 está en models/SHA256SUMS."""
-        sumas = dict(l.split("  ", 1)[::-1] for l in (RAIZ / "models" / "SHA256SUMS").read_text().splitlines() if l.strip())
+        sumas = dict(l.split("  ", 1)[::-1] for l in Path(os.environ.get("SUMAS_RUTA", RAIZ / "models" / "SHA256SUMS")).read_text().splitlines() if l.strip())
         nombre = f"{VARIANTES[VAR]}.json"
         self.assertEqual(sha(ruta_ficha()), sumas[nombre], "la ficha cambió respecto de models/SHA256SUMS")
         self.assertEqual(sha(RAIZ / "models" / "referencia_monitoreo.json"), sumas["referencia_monitoreo.json"])

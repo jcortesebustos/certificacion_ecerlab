@@ -20,15 +20,18 @@ import pandas as pd
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "src"))
+import preproc  # noqa: E402
 import validacion as V  # noqa: E402
 
 CONT = ["gpa", "attendance", "study_hours", "family_income", "failed_courses"]
 BINARIA = ["scholarship"]
 
 
-def psi(ref_cortes, ref_frac, x):
-    """PSI = Σ (a−e)·ln(a/e) con cortes de deciles de referencia; los nulos son su propia categoría."""
-    x = np.asarray(x, float)
+def psi(ref_cortes, ref_frac, x, miles=False):
+    """PSI = Σ (a−e)·ln(a/e) con cortes de deciles de referencia; los nulos son su propia categoría.
+    Si `x` trae texto (formato chileno «5,0», «$900.000») se lee con la misma regla que el modelo (`miles=True` en family_income).
+    Usar con n ≥ 500: con n = 100 una variable supera 0,10 por azar en el 91 % de las muestras de dev (revisión independiente)."""
+    x = np.asarray([preproc._parsear(v, miles) for v in x] if np.asarray(x).dtype == object else x, float)
     nulo = np.isnan(x)
     cont = np.digitize(x[~nulo], ref_cortes[1:-1])
     act = np.append(np.bincount(cont, minlength=len(ref_frac) - 1) / len(x), nulo.mean())
@@ -47,7 +50,7 @@ def referencia(d):
         frac = np.append(np.bincount(cont, minlength=len(cortes) - 1) / len(x), x.isna().mean())
         ref[c] = {"cortes": [None if np.isinf(v) else float(v) for v in cortes], "fracciones": [float(v) for v in frac]}
     for c in BINARIA:
-        ref[c] = {"cortes": [-np.inf, 0.5, np.inf], "fracciones": [float((d[c] == 0).mean()), float((d[c] == 1).mean()), 0.0]}
+        ref[c] = {"cortes": [None, 0.5, None], "fracciones": [float((d[c] == 0).mean()), float((d[c] == 1).mean()), 0.0]}
     return ref
 
 

@@ -1,4 +1,4 @@
-/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
+<proyecto>/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=17
   return func(X, **(kw_args if kw_args else {}))
 === Candidatos de selección (LR C=1; métricas agrupadas fuera de fold; bootstrap pareado 2.000 vs Completo) ===
                    vars_medias  PR_AUC    AUC  ΔPR vs Completo  IC95_PR_inf  IC95_PR_sup  ΔAUC_IC_inf  ΔAUC_IC_sup                veredicto_PR

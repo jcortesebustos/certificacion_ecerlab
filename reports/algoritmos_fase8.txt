@@ -1,10 +1,10 @@
-/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+<proyecto>/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
   return func(X, **(kw_args if kw_args else {}))
-/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
+<proyecto>/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=15
   return func(X, **(kw_args if kw_args else {}))
-/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
+<proyecto>/.venv/lib/python3.12/site-packages/sklearn/preprocessing/_function_transformer.py:381: UserWarning: Valores fuera de rango anulados (se imputarán): study_hours=2
   return func(X, **(kw_args if kw_args else {}))
-/Users/josecortese/Developer/certificacion_ecerlab/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
+<proyecto>/.venv/lib/python3.12/site-packages/lightgbm/sklearn.py:1106: LGBMDeprecationWarning: The argument 'eval_set' is deprecated, use 'eval_X' and 'eval_y' instead.
   eval_set = _validate_eval_set_Xy(eval_set=eval_set, eval_X=eval_X, eval_y=eval_y)
 Folds: 25 (mismos que los benchmarks). Hiperparámetros SIN afinar (Fase 9).
 

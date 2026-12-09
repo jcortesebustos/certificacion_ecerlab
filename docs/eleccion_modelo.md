@@ -35,6 +35,9 @@ Referencias: tasa base PR-AUC 0,248; regla «gpa más bajo» 0,387; regresión d
 - **Estabilidad:** 50 particiones 80/20 repetidas sobre los 4.000 alumnos únicos (usa todos los datos; se declara). Si el resultado del holdout cae fuera de su distribución, **no se reajusta mirando el holdout**: se investiga y se reporta.
 - Si el holdout rinde peor, no se cambia el modelo ni el corte.
 
+## Orden de los hechos (trazabilidad)
+El repositorio Git se creó después del holdout; la secuencia se respalda con las marcas de tiempo de archivos (`docs/eleccion_modelo.md` 12:41:21; `reports/holdout_resultado.json` 12:44:06; `src/12_holdout_final.py` 12:34:57, con la verificación de hashes de esta declaración antes de leer el holdout) y con el sha256 de `reports/holdout_ids.csv`. Declarado aquí por honestidad: Git no lo prueba.
+
 ## Hashes (sha256) — congelados
 | Elemento | sha256 |
 |---|---|

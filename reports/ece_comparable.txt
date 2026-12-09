@@ -1,2 +1,2 @@
-M1: ECE dev n=3.200 = 0.0176 | dev en submuestras n=800: media 0.0346, p5 0.0226, p95 0.0487 | holdout n=800 = 0.0488 → P(sub ≥ holdout) = 0.049
-M2: ECE dev n=3.200 = 0.0222 | dev en submuestras n=800: media 0.0399, p5 0.0256, p95 0.0569 | holdout n=800 = 0.0489 → P(sub ≥ holdout) = 0.168
+M1: ECE dev n=3.200 (media de 5 repeticiones) = 0.0153 [rep 0: 0.0176] | dev en submuestras n=800: media 0.0340, p95 0.0482 | holdout n=800 = 0.0488 → P(sub ≥ holdout) por repetición: 0.049, 0.037, 0.046, 0.029, 0.064 (supera el p95 en 4 de 5)
+M2: ECE dev n=3.200 (media de 5 repeticiones) = 0.0215 [rep 0: 0.0222] | dev en submuestras n=800: media 0.0386, p95 0.0546 | holdout n=800 = 0.0489 → P(sub ≥ holdout) por repetición: 0.159, 0.147, 0.111, 0.106, 0.160 (supera el p95 en 0 de 5)

@@ -29,7 +29,7 @@ Xs = X.drop(columns=["id"])
 tmp = Path(tempfile.mkdtemp(prefix="roturas_"))
 
 
-def correr(var, nombre, modelo=None, src=None, ficha=None, hash_modelo=False):
+def correr(var, nombre, modelo=None, src=None, ficha=None, hash_modelo=False, sumas=None):
     env = dict(os.environ, VARIANTE=var)
     if not hash_modelo:
         env["OMITIR_HASH_MODELO"] = "1"
@@ -41,6 +41,8 @@ def correr(var, nombre, modelo=None, src=None, ficha=None, hash_modelo=False):
         env["SRC_DIR"] = str(src)
     if ficha is not None:
         env["FICHA_RUTA"] = str(ficha)
+    if sumas is not None:
+        env["SUMAS_RUTA"] = str(sumas)
     r = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover", "-s", str(RAIZ / "tests")],
                        capture_output=True, text=True, env=env, cwd=str(tmp))
     return sorted(set(re.findall(r"^(?:FAIL|ERROR): (\w+)", r.stderr, re.M)))
@@ -126,6 +128,28 @@ def main():
             fp.write_text(json.dumps(jj, indent=2, ensure_ascii=False), encoding="utf-8")
             f = correr(var, "ficha", ficha=fp, hash_modelo=True)
             ok_total &= bool(f); print(f"{etiqueta:44} {'✔ ' + ', '.join(f)[:105] if f else '✘ NO DETECTADA'}")
+        # ficha falsificada Y con su hash recalculado en SHA256SUMS: debe detectarla el contraste ficha↔modelo
+        import hashlib
+        k0 = list(j["coeficientes_estandarizados"])[0]
+        muts = {"coeficiente falsificado": lambda x: x["coeficientes_estandarizados"].update({k0: 9.9}),
+                "intercepto = 0": lambda x: x.update(intercepto=0.0),
+                "umbral 0,365": lambda x: x["metricas_calculadas_por_el_pipeline"]["corte_top_20pct"].update(umbral_probabilidad=0.365),
+                "precisión inflada": lambda x: x["metricas_calculadas_por_el_pipeline"]["corte_top_20pct"].update(precision_dev=0.70),
+                "PR-AUC inflada": lambda x: x["metricas_calculadas_por_el_pipeline"].update(PR_AUC_cv_fuera_de_fold=0.60),
+                "versión de sklearn falsa": lambda x: x["versiones"].update({"scikit-learn": "0.0.1"}),
+                "hash de requirements falso": lambda x: x["hashes_sha256"].update({"requirements.txt": "0" * 64})}
+        for etiqueta, mut in muts.items():
+            jj = json.loads(json.dumps(j)); mut(jj)
+            fp = tmp / f"ficha2_{var}_{abs(hash(etiqueta))}.json"
+            fp.write_text(json.dumps(jj, indent=2, ensure_ascii=False), encoding="utf-8")
+            sm = tmp / f"sumas_{var}_{abs(hash(etiqueta))}"
+            lineas = []
+            for l in (RAIZ / "models" / "SHA256SUMS").read_text().splitlines():
+                h, n = l.split("  ", 1)
+                lineas.append(f"{hashlib.sha256(fp.read_bytes()).hexdigest() if n == f'modelo_desercion_{var}.json' else h}  {n}")
+            sm.write_text("\n".join(lineas) + "\n")
+            f = correr(var, "ficha2", ficha=fp, hash_modelo=True, sumas=sm)
+            ok_total &= bool(f); print(f"{'ficha (hash recalculado): ' + etiqueta:44} {'✔ ' + ', '.join(f)[:105] if f else '✘ NO DETECTADA'}")
     shutil.rmtree(tmp, ignore_errors=True)
     print("\nRESULTADO:", "todas las roturas fueron detectadas" if ok_total else "HAY ROTURAS SIN DETECTAR")
     sys.exit(0 if ok_total else 1)

@@ -104,7 +104,7 @@
     "Datos con señales de ser sintéticos (variables casi independientes, |r| <= 0,05).",
     "Equidad evaluada solo por tramos de ingreso y beca (no hay género ni otros atributos sensibles).",
     "Sin máximo definido para activities (variable descartada del modelo final).",
-    "Texto ilegible se imputa en silencio con la mediana/moda (p. ej. beca «Sí» o asistencia «85%» → dato faltante); el aviso solo cuenta valores fuera de rango.",
+    "Texto ilegible se imputa en silencio con la mediana/moda (p. ej. beca «Sí» o booleana, asistencia «85%», ingreso en formato EE. UU. «900,000» que se lee como 900 CLP); el aviso solo cuenta valores fuera de rango. Entregar valores en formato chileno.",
     "Holdout (800 alumnos): ECE 0,049 comparable con el de dev solo con submuestras de igual tamaño (n=800); los IC por alumnos son optimistas.",
     "Evaluación de equidad (holdout): marcados Q1 41 % vs Q5 4,5 %; recall 0,61 vs 0,125; con beca 0,27 vs sin beca 0,48."
   ],

@@ -118,7 +118,7 @@ def main():
                 "Valores fuera de rango se anulan (NaN) y se imputan con la mediana de entrenamiento; se emite un UserWarning con el recuento.",
                 "Formato numérico chileno aceptado en texto: coma decimal, punto separador de miles (solo family_income).",
                 "El corte es un umbral de probabilidad FIJO fijado en desarrollo; no recalcular percentiles sobre datos nuevos.",
-                "Las alertas se concentran en los tramos de menor ingreso (modelo calibrado por tramo).",
+                "Las alertas se concentran en los tramos de menor ingreso. La calibración por tramo se verificó en desarrollo; en el holdout los tramos Q1–Q2 quedaron subestimados (Q2: real 0,347 vs predicha 0,264) y Q3–Q5 sobreestimados (reports/holdout_fase12.txt).",
             ],
             "limitaciones": [
                 "No hay colegio ni fecha: fuga por grupo y temporal no verificables; no validado frente a colegios nuevos.",
@@ -127,8 +127,19 @@ def main():
                 "Datos con señales de ser sintéticos (variables casi independientes, |r| <= 0,05).",
                 "Equidad evaluada solo por tramos de ingreso y beca (no hay género ni otros atributos sensibles).",
                 "Sin máximo definido para activities (variable descartada del modelo final).",
+                "Texto ilegible se imputa en silencio con la mediana/moda (p. ej. beca «Sí» o booleana, asistencia «85%», ingreso en formato EE. UU. «900,000» que se lee como 900 CLP); el aviso solo cuenta valores fuera de rango. Entregar valores en formato chileno.",
+                "Holdout (800 alumnos): ECE 0,049 comparable con el de dev solo con submuestras de igual tamaño (n=800); los IC por alumnos son optimistas.",
+                "Evaluación de equidad (holdout): marcados Q1 41 % vs Q5 4,5 %; recall 0,61 vs 0,125; con beca 0,27 vs sin beca 0,48.",
             ],
         }
+        prev = RAIZ / "models" / f"modelo_desercion_{var}.json"
+        antes = json.loads(prev.read_text(encoding="utf-8")) if prev.exists() else {}
+        if antes.get("creado_utc"):  # conservar la fecha de creación y el commit evaluado para que reejecutar sea idempotente
+            ficha["creado_utc"] = antes["creado_utc"]
+        if antes.get("commit_git_estado_evaluado"):
+            ficha["commit_git_estado_evaluado"] = antes["commit_git_estado_evaluado"]
+        ficha["errata_2026-12-09"] = ("advertencia de calibración por tramo y limitaciones ampliadas tras la revisión independiente final; "
+                                      "métricas y artefacto sin cambios.")
         (RAIZ / "models" / f"modelo_desercion_{var}.json").write_text(json.dumps(ficha, indent=2, ensure_ascii=False), encoding="utf-8")
         resumen[var] = (ruta.name, umbral, metricas, dif, ficha["hashes_sha256"]["modelo.joblib"])
         print(f"[{var}] {ruta.name}  sha256={ficha['hashes_sha256']['modelo.joblib'][:16]}…  columnas requeridas={cols}")
@@ -138,6 +149,9 @@ def main():
         print(f"        Corte: p >= {c['umbral_probabilidad']}  marcados en dev {c['marcados_dev_pct']:.1f} %  "
               f"precisión {c['precision_dev']:.3f}  recall {c['recall_dev']:.3f}  lift {c['lift_dev']:.2f}")
         print(f"        equivalencia con pipeline evaluado: max|Δp| = {dif:.2e}; recarga en proceso nuevo: sin cambio")
+    # sumas de verificación de las fichas (las verifica tests/test_modelo.py)
+    arch = ["modelo_desercion_con_gpa.json", "modelo_desercion_sin_gpa.json", "referencia_monitoreo.json"]
+    (RAIZ / "models" / "SHA256SUMS").write_text("".join(f"{sha(RAIZ / 'models' / a)}  {a}\n" for a in arch), encoding="utf-8")
     print("\nHOLDOUT NO TOCADO: este script no lee data/ANEXO_N1_dataset.csv más que para su hash.")
 
 
