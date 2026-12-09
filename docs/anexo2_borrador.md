@@ -1,6 +1,6 @@
 # Anexo N° 2 — BORRADOR (no es el documento final)
 
-> Borrador de trabajo para conversar con el usuario. **No se ha llenado el .docx.** Todas las cifras salen de archivos del proyecto (`reports/`, `models/`, `docs/`); lo marcado **[PENDIENTE]** depende de una verificación en curso.
+> Borrador de trabajo (actualizado tras las dos revisiones independientes y el holdout) para conversar con el usuario. **No se ha llenado el .docx.** Todas las cifras salen de archivos del proyecto (`reports/`, `models/`, `docs/`); lo marcado **[PENDIENTE]** depende de una verificación en curso.
 > Candidato: ____________  Fecha: 2026-12-09 · Escenario: EDUData Solutions / Ministerio de Educación — alerta temprana de deserción escolar (datos chilenos: notas 1–7, ingreso en CLP).
 
 ---
@@ -21,6 +21,7 @@ seaborn==0.13.2
 xgboost==3.4.1
 ```
 **Recursos medidos:** Apple M1 Max (10 núcleos), 32 GB de RAM, dataset de 350 KB (≈ 0,001 % de la RAM) → Pandas basta; **Docker descartado** (el `docker-compose.yaml` fija Python 3.11 y no aporta a este tamaño). No hay dependencias de sistema salvo `libomp` (ya instalada) para XGBoost/LightGBM. El Anexo 3 queda fuera (se entrega por repositorio público).
+**Repositorio:** código bajo Git (`main`); `.claude/` y `CLAUDE.md` quedan fuera del repositorio por decisión del usuario.
 **Variables de entorno:** [PENDIENTE: definir con el usuario. Propuesta mínima: `PYTHONHASHSEED=42` y `MLFLOW_TRACKING_URI=sqlite:///mlflow.db`; hoy el proyecto controla la reproducibilidad con semillas, `.python-version` y versiones fijadas.]
 **Acciones para reproducibilidad y calidad:** semillas fijas; holdout de 800 alumnos reservado **antes** de cualquier análisis (solo ids; `src/00_reservar_holdout.py` no se puede reejecutar); todo el preprocesamiento dentro de un `Pipeline` ajustado solo con entrenamiento; hashes sha256 de datos, código y modelo en la ficha del artefacto; scripts numerados `src/00…16`, ejecutables desde cualquier directorio.
 
@@ -216,7 +217,7 @@ Resultados fuera de fold (PR-AUC, media de 5 repeticiones; sin afinar):
 Afinado **anidado** (Optuna TPE, 30 pruebas, `MedianPruner`, semilla 42; externo = 5 folds, interno = 3) sobre LR, Random Forest, XGBoost y LightGBM, con y sin `gpa` (`reports/afinado_fase9.txt`).
 - Boosting: XGBoost 0,431 → 0,450 y LightGBM 0,425 → 0,450 (+0,024 / +0,028); siguen por debajo de la regresión logística (0,471). Eligen árboles muy someros (profundidad 1–2): señal casi lineal.
 - La búsqueda no sobreajusta (puntaje interno − externo entre −0,002 y +0,007).
-**Corrección:** el usuario detectó que la LR afinada usó `liblinear`, que penaliza el intercepto (p media 0,334 vs 0,248; Brier 0,181). Confirmado por revisión independiente. Bien hecho (`lbfgs`/`saga`), el afinado de la LR da ΔPR-AUC +0,002 ± 0,004 vs `C` = 1 y Brier 0,1649 vs 0,1646: no aporta, se mantiene `C` = 1. Las filas de LR afinada de las tablas originales se declaran con este defecto.
+**Corrección:** el usuario detectó que la LR afinada usó `liblinear`, que penaliza el intercepto (p media 0,334 vs 0,248; Brier 0,181). Confirmado por revisión independiente. Bien hecho (`lbfgs`/`saga`; `src/15_afinado_lr_corregido.py`, `reports/afinado_lr_corregido_fase9b.txt`), el afinado de la LR da ΔPR-AUC +0,0021 ± 0,0043 (3 de 5 folds) vs `C` = 1 y Brier 0,1649 vs 0,1646: no aporta, se mantiene `C` = 1. Las filas de LR afinada de las tablas originales se declaran con este defecto.
 
 ---
 ## 9. Hallazgos
@@ -227,7 +228,9 @@ Afinado **anidado** (Optuna TPE, 30 pruebas, `MedianPruner`, semilla 42; externo
 3. El PASO 00 podía regenerarse borrando un solo archivo → ahora aborta si existe cualquiera de sus tres artefactos.
 4. Una prueba de 0,661 de AUC parecía normal y era la **peor de 100 particiones** (media 0,718) → se corrigió cómo se presenta.
 5. `liblinear` penaliza el intercepto (ver sección 8).
-**Hallazgos del modelo:** el equipo marcando al 20 % detecta ~39 % de quienes desertan con precisión 0,49 (lift 1,96); las alertas se concentran en los tramos de menor ingreso (marcados Q1 38 % vs Q5 6 %), pero el modelo está calibrado por tramo; quitar `gpa` cuesta 0,09 de PR-AUC; no hay grupos naturales (K-Means, silhouette máx. 0,14).
+6. **Revisión final (`data-scientist` y `ml-engineer`, Opus), corregido:** la suite de tests fallaba con el modelo sin `gpa` (piso fijo de PR-AUC); la evidencia del afinado corregido solo existía fuera del proyecto; las fichas se podían falsificar (ahora hay sha256 y se contrastan con el modelo); reejecutar `11_entrenar_final.py` regeneraba una ficha con una afirmación refutada (ahora genera fichas y sumas, y es idempotente); el informe sobreafirmaba la calibración por tramo y la comparación de ECE.
+7. **Pruebas de roturas a propósito** (`tests/romper_modelo.py`, `reports/roturas_fase13.txt`): 28 roturas con el modelo principal y 27 con el modelo sin `gpa` (etiqueta barajada, pocas filas, regularización extrema, sin indicadores de nulo, variable prohibida, reglas de rango alteradas, ficha falsificada…); todas detectadas por los 20 tests.
+**Hallazgos del modelo:** el equipo marcando al 20 % detecta ~39 % de quienes desertan con precisión 0,49 (lift 1,96); las alertas se concentran en los tramos de menor ingreso (marcados Q1 38 % vs Q5 6 %), en desarrollo el modelo está calibrado por tramo, pero **en el holdout no del todo** (Q2: real 0,347 vs predicha 0,264; Q3–Q5 sobreestimados); quitar `gpa` cuesta 0,09 de PR-AUC; no hay grupos naturales (K-Means, silhouette máx. 0,14).
 **Limitaciones declaradas:** fuga temporal y por grupo no verificables; etiqueta mezclada; diccionario no oficial; datos con indicios de ser sintéticos; equidad solo por ingreso y beca; IC por alumnos (no por grupos) optimistas; el diccionario inicial se calculó con todos los datos (contaminación de exploración del holdout).
 
 ---
@@ -240,4 +243,4 @@ Ajuste simple y de bajo riesgo en los **parámetros de uso** del modelo: el **um
 | **Después:** top 20 % (p ≥ 0,3718) | 200 | **97** | 103 | 0,487 | **0,392** | **0,434** | 1,96 |
 
 **Lectura:** con el umbral por defecto el sistema casi no alerta (solo 7 % de alumnos) y deja pasar 8 de cada 10 desertores. Con el corte del 20 % se **detecta más del doble** (44 → 97 por cada 1.000) a costa de más falsas alarmas (29 → 103) y algo menos de precisión; el F1 sube de 0,273 a 0,434. Es un cambio de configuración (no se reentrena nada) y es reversible.
-**[PENDIENTE]** Verificación final con el **holdout** (800 alumnos, evaluación única) **Resultado del holdout (evaluado una vez):** M1 PR-AUC 0,534 [0,461; 0,609], AUC 0,763, marca 17,8 %, precisión 0,570, recall 0,407; mejor que en desarrollo por azar favorable (percentil 96–98), esperar ≈ 0,48 de PR-AUC. Ver `reports/RESUMEN.md` sección 10.
+**Verificación con el holdout** (800 alumnos, evaluado **una sola vez** con el corte fijado en desarrollo; la comparación «antes/después» de arriba es solo de desarrollo, el holdout no se vuelve a mirar con otro umbral): M1 PR-AUC 0,534 [0,461; 0,609], AUC 0,763, marca 17,8 %, precisión 0,570, recall 0,407, lift 2,29. Marcando el mismo número de alumnos supera a la regla «`gpa` más bajo» (precisión 0,570 vs 0,423; IC95 de la diferencia > 0) y **no se distingue** de la regresión de 3 variables (0,521). Resultó mejor que en desarrollo por azar favorable (PR-AUC y AUC en los percentiles 96–98 de 50 particiones): esperar ≈ 0,48 de PR-AUC. El modelo sin `gpa` no supera a la regla `gpa` de forma demostrable. Ver `reports/RESUMEN.md` sección 10.
